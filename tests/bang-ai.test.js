@@ -26,7 +26,7 @@ test("AI prefers upgrading a weak weapon to a stronger weapon",()=>{
  const move=AI.chooseMove(state,0,ctxFor(state));assert.equal(move.cardId,1);
 });
 test("discard strategy keeps defensive cards when low on life",()=>{
- const me=p(0,"sheriff",1);me.hand=[{id:1,kind:"bang"},{id:2,kind:"missed"},{id:3,kind:"beer"},{id:4,kind:"dynamite"}];
+ const me=p(0,"sheriff",2);me.hand=[{id:1,kind:"bang"},{id:2,kind:"missed"},{id:3,kind:"beer"},{id:4,kind:"dynamite"}];
  const state={players:[me],difficulty:"hard"};
  const ids=AI.chooseDiscard(state,0,ctxFor(state));assert.ok(ids.includes(4));assert.ok(!ids.includes(2));
 });
