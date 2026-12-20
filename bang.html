@@ -871,51 +871,118 @@ button.equip-chip:hover{filter:brightness(1.06)}
   .seat .equip>span .wc{width:19px;height:19px;border-radius:5px}
 }
 
-/* ===== 새 게임 시작 화면 =====
-   판이 새로 시작하면 바로 테이블로 던지지 않고, 내 역할·캐릭터와
-   보안관이 누구인지 먼저 보여준 뒤 카운트다운이 끝나면 시작한다.
-   이 화면이 떠 있는 동안 방장은 AI·차례 타이머를 멈춰 둔다. */
+/* ===== 새 게임 시작 화면: 양피지 현상수배 포스터 =====
+   어두운 배경 위에 포스터 하나만 띄우고, 숫자 카운트다운 없이
+   문구와 역할·캐릭터·보안관 세 칸, 얇은 진행 바만 보여준다.
+   떠 있는 동안 방장은 AI·차례 타이머를 멈춰 둔다. */
 #game-intro{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
-  padding:18px;background:rgba(43,26,10,.62);backdrop-filter:blur(2px)}
+  padding:18px;background:radial-gradient(ellipse at center,rgba(62,34,16,.72),rgba(24,13,5,.92) 78%);
+  backdrop-filter:blur(2px);opacity:1;transition:opacity .75s ease}
 #game-intro[hidden]{display:none}
-.intro-card{width:min(440px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;
-  padding:22px 22px 18px;text-align:center;animation:intropop .28s ease-out}
-@keyframes intropop{from{opacity:0;transform:translateY(14px) scale(.96)}
+#game-intro.leaving{opacity:0;pointer-events:none}
+.intro-card{position:relative;width:min(620px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;
+  padding:30px 30px 24px;text-align:center;color:#3d2712;
+  background:
+    radial-gradient(circle 7px at 18px 18px,#2e1a0c 0 3px,#8a5a34 4px 6px,transparent 7px),
+    radial-gradient(circle 7px at calc(100% - 18px) 18px,#2e1a0c 0 3px,#8a5a34 4px 6px,transparent 7px),
+    radial-gradient(circle 7px at 18px calc(100% - 18px),#2e1a0c 0 3px,#8a5a34 4px 6px,transparent 7px),
+    radial-gradient(circle 7px at calc(100% - 18px) calc(100% - 18px),#2e1a0c 0 3px,#8a5a34 4px 6px,transparent 7px),
+    radial-gradient(ellipse 72% 34% at 16% 6%,rgba(196,112,52,.24),transparent 70%),
+    radial-gradient(ellipse 64% 32% at 88% 94%,rgba(140,36,18,.18),transparent 72%),
+    radial-gradient(ellipse 48% 24% at 80% 14%,rgba(232,168,18,.15),transparent 70%),
+    linear-gradient(180deg,#6b3a20 0 10px,#8c5a34 10px 13px,transparent 13px),
+    linear-gradient(0deg,#6b3a20 0 10px,#8c5a34 10px 13px,transparent 13px),
+    linear-gradient(180deg,rgba(253,246,223,.99),rgba(244,226,188,.99) 58%,rgba(235,208,164,.99));
+  border:4px solid #4a2a16;border-radius:18px;
+  box-shadow:0 28px 64px rgba(0,0,0,.62),inset 0 0 0 3px rgba(255,243,214,.5),
+    inset 0 0 0 7px rgba(122,59,30,.28),inset 0 0 48px rgba(140,84,36,.26);
+  animation:intropop .42s cubic-bezier(.2,.9,.25,1.15);
+  transition:opacity .75s ease,transform .75s ease}
+.intro-card::before{content:"";position:absolute;inset:12px;border:1.5px dashed rgba(122,59,30,.5);
+  border-radius:12px;pointer-events:none}
+#game-intro.leaving .intro-card{opacity:0;transform:translateY(10px) scale(.985)}
+@keyframes intropop{from{opacity:0;transform:translateY(16px) scale(.955)}
   to{opacity:1;transform:translateY(0) scale(1)}}
-.intro-kicker{margin:0;font-weight:900;color:#8c2412;letter-spacing:.14em;font-size:13px}
-.intro-title{margin:2px 0 14px;font-size:34px;line-height:1.15;color:#3d2712}
-.intro-me{display:flex;align-items:center;gap:14px;text-align:left;
-  background:#fffaf0;border:2px solid #e0c896;border-radius:16px;padding:13px 15px}
-.intro-face{position:relative;width:76px;height:76px;flex-shrink:0;border-radius:14px;
-  background-size:400% 400%;border:2.5px solid rgba(60,35,10,.5)}
-.intro-face .role-badge{position:absolute;right:-11px;bottom:-11px;width:38px;height:38px;
-  border-radius:50%;background-size:600% 500%;background-repeat:no-repeat;
-  border:2.5px solid #fff3d6;box-shadow:0 3px 8px rgba(0,0,0,.4)}
-.intro-role{font-size:13px;font-weight:900;color:#8a6a42;line-height:1.3}
-.intro-role b{display:block;font-size:23px;color:#8c2412;line-height:1.2}
-.intro-goal{font-weight:800;font-size:14.5px;line-height:1.4;word-break:keep-all}
-.intro-char{margin:12px 2px 0;font-size:14.5px;line-height:1.55;color:#6b4420;word-break:keep-all}
-.intro-char b{color:#3d2712}
-.intro-sheriff{margin:10px 0 0;font-weight:900;font-size:15.5px;color:#3d2712;word-break:keep-all}
-.intro-sheriff .star{color:#d97706}
-.intro-count{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;
-  font-weight:900;color:#8c2412;font-size:16px}
-.intro-count .num{display:flex;align-items:center;justify-content:center;width:44px;height:44px;
-  border-radius:50%;background:linear-gradient(180deg,#b53a20,#8c2412);color:#fff3d6;
-  border:2.5px solid #fff3d6;box-shadow:0 4px 10px rgba(90,30,10,.4);font-size:22px}
-.intro-bar{height:9px;border-radius:999px;background:#e8d5ae;border:1.5px solid #c9a468;
-  overflow:hidden;margin-top:12px}
-.intro-bar i{display:block;height:100%;width:100%;border-radius:999px;
-  background:linear-gradient(90deg,#d97706,#b53a20)}
-@media (max-width:430px){
-  .intro-card{padding:18px 16px 15px}
-  .intro-title{font-size:29px;margin-bottom:11px}
-  .intro-face{width:64px;height:64px}
-  .intro-role b{font-size:20px}
-  .intro-char,.intro-goal{font-size:13.5px}
-  .intro-sheriff{font-size:14.5px}
+.intro-kicker{margin:0;font-weight:900;color:#8c2412;letter-spacing:.34em;text-indent:.34em;font-size:13px}
+.intro-title{margin:10px 0 4px;font-family:"Noto Serif KR","AppleMyungjo",Georgia,serif;
+  font-size:clamp(34px,7.2vw,48px);font-weight:900;line-height:1.22;letter-spacing:-.015em;
+  color:#5f1f10;text-shadow:0 2px 0 rgba(255,243,214,.85),0 5px 14px rgba(140,36,18,.22);
+  word-break:keep-all}
+.intro-title span{display:block}
+.intro-title .fate{color:#8c2412}
+.intro-rule{display:flex;align-items:center;gap:10px;margin:14px 6px 16px;color:#8c2412}
+.intro-rule::before,.intro-rule::after{content:"";flex:1;height:2px;
+  background:repeating-linear-gradient(90deg,rgba(140,36,18,.62) 0 7px,transparent 7px 12px)}
+.intro-rule span{font-size:15px;line-height:1}
+.intro-grid{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:10px;align-items:stretch}
+.intro-box{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;
+  padding:14px 11px 13px;border:2px solid #b98d55;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,250,240,.92),rgba(248,231,196,.92));
+  box-shadow:inset 0 0 18px rgba(169,124,70,.18),0 5px 14px rgba(90,55,20,.15)}
+.intro-box-label{margin:0;font-size:12px;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#8a6a42}
+.intro-box-icon{width:52px;height:52px;flex-shrink:0;border-radius:12px;background-size:400% 400%;
+  background-repeat:no-repeat;border:2.5px solid rgba(95,31,16,.55);
+  box-shadow:0 4px 10px rgba(60,35,10,.3)}
+.intro-box-icon.role-icon{border-radius:50%;background-size:600% 500%}
+.intro-box-icon.sheriff-star{display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#fff3d6,#e8c98a);color:#d97706;font-size:34px;line-height:1}
+.intro-box b{font-size:21px;line-height:1.2;color:#8c2412;word-break:keep-all}
+.intro-box p{margin:0;font-size:13.5px;font-weight:700;line-height:1.5;color:#6b4420;word-break:keep-all}
+.intro-box .intro-secret{font-size:12px;color:#8a6a42}
+.intro-progress{position:sticky;bottom:0;height:5px;margin:18px 4px 0;border-radius:999px;overflow:hidden;
+  background:rgba(122,84,40,.28);box-shadow:inset 0 1px 2px rgba(60,35,10,.35)}
+.intro-progress i{display:block;width:100%;height:100%;border-radius:999px;transform-origin:0 50%;
+  background:linear-gradient(90deg,#d97706,#b3341f);
+  animation:introprogress linear forwards}
+@keyframes introprogress{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (max-width:560px){
+  #game-intro{padding:12px}
+  .intro-card{padding:24px 16px 19px}
+  .intro-title{font-size:33px}
+  .intro-grid{gap:7px}
+  .intro-box{padding:11px 7px 10px;border-radius:12px}
+  .intro-box-label{font-size:11px;letter-spacing:.08em;text-indent:.08em}
+  .intro-box-icon{width:42px;height:42px}
+  .intro-box-icon.sheriff-star{font-size:27px}
+  .intro-box b{font-size:17px}
+  .intro-box p{font-size:12px;line-height:1.45}
+  .intro-box .intro-secret{font-size:11px}
 }
-@media (prefers-reduced-motion:reduce){.intro-card{animation:none}}
+@media (max-width:380px){
+  .intro-card{padding:21px 12px 16px}
+  .intro-title{font-size:29px}
+  .intro-grid{gap:5px}
+  .intro-box{padding:9px 5px}
+  .intro-box b{font-size:15.5px}
+  .intro-box p{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .intro-card{animation:none;transition:none}
+  #game-intro{transition:none}
+  .intro-progress i{animation:none}}
+
+/* ===== 연결 방식 표시 (직접 / 중계) ===== */
+.conn-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 10px;
+  font-size:12.5px;font-weight:900;white-space:nowrap;border:1.5px solid #c9a468;
+  background:rgba(61,39,18,.85);color:#ffe9b8}
+.conn-chip::before{content:"";width:9px;height:9px;border-radius:50%;background:#c9a468;flex-shrink:0}
+.conn-chip.direct{background:rgba(24,74,38,.92);border-color:#7fc98f;color:#e4f7e8}
+.conn-chip.direct::before{background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.9)}
+.conn-chip.relay{background:rgba(61,39,18,.88);color:#ffe9b8}
+.conn-chip.relay::before{background:#f5b301}
+.conn-chip.trying{background:rgba(122,72,8,.92);border-color:#f5b301;color:#fff3d6}
+.conn-chip.trying::before{background:#f5b301;animation:connblink .8s ease-in-out infinite alternate}
+@keyframes connblink{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.conn-chip.trying::before{animation:none}}
+.member>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member .transport{margin-left:auto;flex-shrink:0;font-size:11.5px;font-weight:900;border-radius:999px;
+  padding:2px 8px;white-space:nowrap;border:1.5px solid #c9a468;color:#6b4420;background:#fff3d6}
+.member .transport.direct{border-color:#2e7a3a;color:#1e5a2e;background:#dff0e2}
+.member .transport.trying{border-color:#d97706;color:#8a4b08;background:#fdeeda}
+@media (max-width:430px){
+  .conn-chip{font-size:11.5px;padding:5px 8px}
+  .member .transport{font-size:10.5px;padding:1px 6px}
+}
 </style>
 </head>
 <body>
@@ -941,7 +1008,7 @@ button.equip-chip:hover{filter:brightness(1.06)}
       <button id="join-btn" type="button" class="btn-secondary" style="flex-shrink:0;padding:10px 22px;font-size:16px">접속</button>
     </div>
     <p id="conn-status" class="hint" style="text-align:center;margin:8px 0 0;font-weight:800;color:#8c2412" hidden></p>
-    <p class="hint" style="text-align:center;margin:8px 0 0">연결 버전 6 · 방장이랑 친구 화면 숫자가 같아야 접속돼. 다르면 새로고침해줘.</p>
+    <p class="hint" style="text-align:center;margin:8px 0 0">연결 버전 7 · 방장이랑 친구 모두 새로고침해서 화면 숫자가 같아야 접속돼.</p>
 
     <div class="divider"><span class="label"><span style="color:#b3341f">◆</span> 총 인원 <span style="color:#b3341f">◆</span></span></div>
     <div style="display:flex;gap:8px" role="group" aria-label="총 인원">
@@ -974,7 +1041,7 @@ button.equip-chip:hover{filter:brightness(1.06)}
       <li>방장 폰이 심판 역할을 맡아서 실시간으로 돌아가. 방장도 같이 플레이해.</li>
       <li>방장이 나가거나 새로고침하면 그 판은 끝나. 중간 저장은 안 돼.</li>
       <li>친구 연결이 끊기면 같은 이름으로 다시 접속하면 자리로 돌아올 수 있어.</li>
-      <li>같은 와이파이가 아니어도 돼. 인터넷만 되면 코드로 바로 접속해. 접속 중 표시가 뜨면 잠깐 기다려줘.</li>
+      <li>같은 와이파이면 기기끼리 <b>직접 연결</b>을 먼저 시도해. 안 되거나 서로 다른 네트워크면 <b>중계 연결</b>로 자동 전환되니까, 인터넷만 되면 코드로 바로 접속해. 지금 방식은 방 화면 위쪽에 표시돼.</li>
       <li>방장은 대기실에 <b>연결 준비 완료</b>가 뜬 뒤에 코드를 보내줘. 준비가 안 뜨면 와이파이·데이터를 바꿔서 다시 열어봐.</li>
       <li>방장이랑 친구 둘 다 <b>같은 링크</b>를 브라우저(크롬·삼성 인터넷·사파리)로 열어줘. 카카오톡 안에서 열면 연결이 막힐 수 있어. 연결 버전 숫자가 서로 다르면 둘 다 새로고침해줘.</li>
       <li>방장은 친구가 들어올 때까지 화면을 켜두고 이 페이지를 열어둬야 해. 다른 앱으로 넘어가면 연결이 끊길 수 있어.</li>
@@ -999,6 +1066,7 @@ button.equip-chip:hover{filter:brightness(1.06)}
 <div id="room" hidden>
   <div class="topbar">
     <span class="code-chip" id="room-code-chip">방 코드 -----</span>
+    <span id="conn-chip" class="conn-chip relay" role="status" aria-live="polite" hidden>중계 연결</span>
     <button id="copy-code-btn" type="button" class="btn-ghost">코드 복사</button>
     <span style="flex:1"></span>
     <button id="chat-fab" type="button" class="btn-ghost" aria-label="채팅 열기" hidden><span class="wc" style="background-position:40% 100%" aria-hidden="true"></span>채팅<span class="unread" id="chat-unread" hidden>0</span></button>
@@ -1033,7 +1101,7 @@ button.equip-chip:hover{filter:brightness(1.06)}
 </div>
 
 <div id="game-intro" hidden>
-  <div class="paper intro-card" role="alertdialog" aria-modal="true" aria-label="새 게임 시작" id="intro-card"></div>
+  <div class="paper intro-card" role="alertdialog" aria-modal="true" aria-label="카드가 섞였다. 운명을 받아들여라." id="intro-card"></div>
 </div>
 
 <!-- 중계 연결 라이브러리는 아래 코드에서 CDN 여러 곳 중 먼저 오는 걸로 비동기 로드한다 -->
@@ -1125,7 +1193,7 @@ function shuffle(arr) {
 var lastAssignment = {};
 /* 새 판이 시작하면 바로 진행하지 않고 이 시간만큼 시작 화면을 띄운다.
    방장이 이 시간 동안 AI와 차례 타이머를 멈춰서 전원이 같이 보고 시작한다. */
-var GAME_INTRO_MS = 4000;
+var GAME_INTRO_MS = 5200;
 var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 function newRoomState(totalPlayers, difficulty) {
   return {
@@ -2402,7 +2470,7 @@ var mode=null;            /* "host" | "guest" | "solo" */
 var roomCode="";
 var state=null;           /* 방장/혼자 모드에서만 전체 상태 보유 */
 var chatMsgs=[], chatSeq=0;
-var guestConns={};        /* "mqtt:<clientId>" -> {conn:{send,close}, seat} */
+var guestConns={};        /* "mqtt:<clientId>" -> 방장 기준 친구별 연결 상태 */
 var connectedSeats={};    /* seat -> true (방장 기준) */
 var view=null;            /* 화면에 그리는 내 시점 뷰 */
 var clientId="c"+Math.random().toString(36).slice(2)+Date.now().toString(36);
@@ -2416,11 +2484,17 @@ var tickTimer=null, tickCount=0, finishedShown=false;
 var introSeq=0, introDeadline=0, introTimer=null;
 var leaving=false;
 var inRoom=false;
-/* 연결 방식: 기기끼리 직접 연결(P2P)은 망·브라우저마다 막히는 경우가 많아
-   쓰지 않는다. 방장과 친구 모두 공개 중계 서버(MQTT over WSS) 여러 곳에
-   동시에 붙고, 어느 한 곳으로든 닿으면 접속된다. 같은 와이파이인지와
-   상관없고, 한 서버가 막혀 있어도 다른 서버로 들어온다. */
-var NET_VERSION="6";
+/* 연결 방식: 먼저 기존 중계 서버(MQTT over WSS) 3곳으로 방에 들어오고,
+   방에 들어온 친구와는 WebRTC 데이터 채널 직접 연결을 병렬로 시도한다.
+   주소 확인 서버(STUN/TURN)는 넣지 않고 집 안 주소(host 후보)만 허용하므로
+   같은 와이파이에서만 직접 연결되고, 8초 안에 안 열리거나 끊기면
+   게임 메시지는 자동으로 중계로 돌아간다. 처음 연결 정보(SDP/ICE)도
+   게임 메시지와 같은 AES-GCM 암호화로 중계를 거친다. 카메라·마이크·
+   위치·파일 권한은 요청하지 않는다. */
+var NET_VERSION="7";
+var DIRECT_TIMEOUT_MS=8000;
+var MAX_PEER_MESSAGE_CHARS=262144;
+var MAX_RELAY_PAYLOAD_CHARS=393216;
 /* 중계 서버는 검증된 3곳만 쓴다. 방장과 친구가 같은 3곳에 붙으므로
    어느 한 곳으로든 닿으면 접속되고, 죽은 서버에 붙느라 기다리지 않는다. */
 var RELAY_BROKERS=["wss://broker.emqx.io:8084/mqtt",
@@ -2439,7 +2513,27 @@ var claimPending=false, claimTimer=null, claimAttempts=0, roomCreatedAt=0, hostE
    구독해도 코드를 모르면 내용을 읽을 수 없고, 주제도 코드 해시라
    코드 자체가 드러나지 않는다. */
 var relayTopicBase="", relayKey=null, relayForCode="", myRelayId="";
-var relaySeq=0, lastRelaySeq={}, relayChain=Promise.resolve(), relayIdCache={};
+var relaySeq=0, relayChain=Promise.resolve(), relayIdCache={};
+var messageCounter=0;
+var seenMessageIds=new Map();   /* senderId -> Map(messageId -> 받은 시각) */
+var inboundOrder=new Map();     /* senderId -> {expected,buffer,timer} */
+var rateBuckets=new Map();      /* key -> [시각...] */
+var hostPeer=null;              /* 손님 기준 방장과의 연결 상태 */
+var pendingHostSignals=[];      /* 방장 확정 전에 도착한 연결 정보 */
+function newHostPeer(){
+  return {peerId:null,transport:"relay",rtc:null,outSeq:0,unacked:new Map(),
+    attempts:0,directOpenedOnce:false,lastSeenAt:0,joinNonce:randomToken("j")};
+}
+function randomToken(prefix){
+  var out=prefix||"";
+  if(window.crypto&&crypto.getRandomValues){
+    var buf=new Uint32Array(4); crypto.getRandomValues(buf);
+    for(var i=0;i<buf.length;i++) out+=buf[i].toString(36);
+  }else{
+    for(var j=0;j<4;j++) out+=Math.floor(Math.random()*4294967296).toString(36);
+  }
+  return out.slice(0,40);
+}
 /* 창을 닫거나 새로고침할 때 보낼 "나감" 메시지를 미리 암호화해 둔다.
    닫히는 순간에는 비동기 암호화가 끝나기 전에 페이지가 사라져서,
    그때 암호화를 시작하면 방장 나감·손님 나감 메시지가 안 나간다. */
@@ -2495,9 +2589,14 @@ function buildView(meSeat){
   }
   return {
     code:roomCode,status:state.status,totalPlayers:state.totalPlayers,difficulty:state.difficulty,
-    meSeat:meSeat,isHost:!!(me&&me.isHost),mode:mode,
+    meSeat:meSeat,isHost:!!(me&&me.isHost),mode:mode,netVersion:NET_VERSION,
     players:state.players.map(function(p){
+      var conn=null;
+      Object.keys(guestConns).forEach(function(k){
+        if(guestConns[k].seat===p.seat) conn=guestConns[k];
+      });
       return {seat:p.seat,name:p.name,kind:p.kind,isHost:p.isHost,
+        transport:p.isHost?"host":p.kind==="ai"?null:conn?conn.transport:"relay",
         characterId:p.characterId,
         characterName:p.characterId?characterById(p.characterId).name:null,
         ability:p.characterId?characterById(p.characterId).ability:null,
@@ -2593,8 +2692,10 @@ function startTick(){
     if(mode==="guest"||!state) return;
     if(mode==="host"){
       var nowMs=Date.now();
-      Object.keys(mqttGuestSeen).forEach(function(cid){
-        if(nowMs-mqttGuestSeen[cid]>70000){ delete mqttGuestSeen[cid]; guestLeft("mqtt:"+cid); }
+      Object.keys(guestConns).forEach(function(key){
+        var g=guestConns[key];
+        var seenAt=Math.max(g.lastSeenAt||0,mqttGuestSeen[g.peerId]||0);
+        if(seenAt&&nowMs-seenAt>70000) guestLeft(key);
       });
     }
     var changed=advance();
@@ -2682,6 +2783,7 @@ function enterRoomScreen(){
   prevLog=[]; prevLife={}; finishedShown=false; chatInit=false; seenChatId=0;
   selectedCard=null; discardSel=[]; sidMode=false; suspicion={}; peekCard=null;
   introSeq=0; hideGameIntro();
+  updateConnChip();
 }
 function leaveToHome(message){
   leaving=true; netGen++;
@@ -2694,15 +2796,27 @@ function leaveToHome(message){
   if(hiddenResetTimer){ clearTimeout(hiddenResetTimer); hiddenResetTimer=null; }
   hiddenAt=0;
   var clients=mqttClients; mqttClients=[];
+  var peers=Object.keys(guestConns).map(function(k){ return guestConns[k]; });
+  if(hostPeer) peers.push(hostPeer);
   try{ sendLeaveNow(clients); }catch(e){}
   leavePayload=null;
   setTimeout(function(){
     clients.forEach(function(c){ try{c.client.end(true);}catch(e){} });
+    peers.forEach(function(peer){ disposePeer(peer); });
   },700);
   relayState=""; claimPending=false; lockedHostId=null; hostLostNotice=false;
   joinSettled=false; mqttGuestSeen={}; inRoom=false;
   connStatus("");
-  guestConns={}; connectedSeats={};
+  guestConns={}; connectedSeats={}; hostPeer=null; pendingHostSignals=[];
+  seenMessageIds.clear();
+  inboundOrder.forEach(function(order){
+    if(order.timer) clearTimeout(order.timer);
+  });
+  inboundOrder.clear(); rateBuckets.clear();
+  if(transportBroadcastTimer){
+    clearTimeout(transportBroadcastTimer); transportBroadcastTimer=null;
+  }
+  updateConnChip();
   state=null; view=null; mode=null; roomCode=""; chatMsgs=[]; chatSeq=0;
   $("room").hidden=true; $("home").hidden=false; $("chat-fab").hidden=true;
   $("chat-panel").hidden=true; chatOpen=false;
@@ -2798,8 +2912,7 @@ function deriveRelay(){
   });
 }
 function encryptRelay(obj){
-  obj._seq=++relaySeq;
-  obj._ts=Date.now();
+  prepareEnvelope(obj);
   var iv=crypto.getRandomValues(new Uint8Array(12));
   return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},relayKey,
     new TextEncoder().encode(JSON.stringify(obj))).then(function(buf){
@@ -2825,14 +2938,14 @@ function prepareLeavePayload(){
   var obj=m==="host"?{t:"hostLeft",from:clientId}
                     :{t:"bye",from:clientId,to:to};
   obj._seq=relaySeq+100;
-  obj._ts=Date.now();
+  prepareEnvelope(obj);
   var iv=crypto.getRandomValues(new Uint8Array(12));
   crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,
     new TextEncoder().encode(JSON.stringify(obj))).then(function(buf){
       if(mode!==m||roomCode!==code||relayKey!==key||lockedHostId!==to) return;
       var cipher=new Uint8Array(buf), out=new Uint8Array(12+cipher.length);
       out.set(iv); out.set(cipher,12);
-      leavePayload={mode:m,code:code,to:to,
+      leavePayload={mode:m,code:code,to:to,envelope:obj,
         topic:relayBase()+(m==="host"?"/all":"/to-host"),
         payload:bytesToB64(out)};
     }).catch(function(){});
@@ -2842,41 +2955,69 @@ function prepareLeavePayload(){
 function sendLeaveNow(clientsOverride){
   if(mode!=="host"&&mode!=="guest") return false;
   var clients=connectedClients(clientsOverride);
+  var envelope=null;
   if(leavePayload&&leavePayload.mode===mode&&leavePayload.code===roomCode&&
-     leavePayload.to===lockedHostId&&clients.length){
+     leavePayload.to===lockedHostId) envelope=leavePayload.envelope;
+  if(!envelope){
+    envelope=mode==="host"?{t:"hostLeft",from:clientId}
+                          :{t:"bye",from:clientId,to:lockedHostId};
+    prepareEnvelope(envelope);
+  }
+  var sent=false;
+  var peers=mode==="host"
+    ? Object.keys(guestConns).map(function(k){ return guestConns[k]; })
+    : hostPeer?[hostPeer]:[];
+  peers.forEach(function(peer){
+    if(peer.rtc&&peer.rtc.dc&&peer.rtc.dc.readyState==="open"){
+      try{
+        var directObj={};
+        Object.keys(envelope).forEach(function(k){ directObj[k]=envelope[k]; });
+        directObj.to=peer.peerId;
+        peer.rtc.dc.send(JSON.stringify(directObj));
+        sent=true;
+      }catch(e){}
+    }
+  });
+  if(leavePayload&&leavePayload.envelope===envelope&&clients.length){
     clients.forEach(function(c){
       try{ c.client.publish(leavePayload.topic,leavePayload.payload,{qos:1}); }catch(e){}
     });
     return true;
   }
   /* 캐시가 없으면 예전 방식(비동기)이라도 시도한다 */
-  if(mode==="host") return publishRelay(relayBase()+"/all",{t:"hostLeft"},clientsOverride);
-  return publishRelay(relayBase()+"/to-host",{t:"bye",to:lockedHostId},clientsOverride);
+  if(mode==="host")
+    return publishRelay(relayBase()+"/all",envelope,clientsOverride)||sent;
+  return publishRelay(relayBase()+"/to-host",envelope,clientsOverride)||sent;
 }
 function decryptRelay(text){
+  if(typeof text!=="string"||text.length>MAX_RELAY_PAYLOAD_CHARS)
+    return Promise.resolve(null);
   var bytes;
   try{ bytes=b64ToBytes(text); }catch(e){ return Promise.resolve(null); }
-  if(bytes.length<13||!relayKey) return Promise.resolve(null);
+  if(bytes.length<13||bytes.length>MAX_PEER_MESSAGE_CHARS+4096||!relayKey)
+    return Promise.resolve(null);
   return crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.subarray(0,12)},relayKey,
     bytes.subarray(12)).then(function(buf){
+      if(buf.byteLength>MAX_PEER_MESSAGE_CHARS) return null;
       var obj=JSON.parse(new TextDecoder().decode(buf));
-      if(!obj||typeof obj!=="object") return null;
-      if(Math.abs(Date.now()-(obj._ts||0))>5*60*1000) return null; /* 오래된 메시지 재생 차단 */
-      var sender=obj.from||"host";
-      if(typeof obj._seq!=="number"||obj._seq<=(lastRelaySeq[sender]||0)) return null;
-      lastRelaySeq[sender]=obj._seq;
+      if(!isPlainObject(obj)) return null;
+      if(typeof obj._ts==="number"&&
+         Math.abs(Date.now()-obj._ts)>5*60*1000) return null; /* 오래된 메시지 재생 차단 */
       return obj;
     }).catch(function(){ return null; });
 }
 function connectedClients(clients){
   return (clients||mqttClients).filter(function(c){ return c.connected&&c.client.connected; });
 }
-/* 같은 메시지를 붙어 있는 모든 중계 서버로 보낸다. 받는 쪽은 발신자별
-   순번(_seq)으로 중복·역순 도착을 걸러낸다. 보낼 곳이 없으면 false. */
+/* 같은 메시지를 붙어 있는 모든 중계 서버로 보낸다. 받는 쪽은 메시지
+   고유 번호로 중복을, 순서 번호로 역순 도착을 걸러낸다. */
 function publishRelay(topic,obj,clientsOverride){
   var clients=connectedClients(clientsOverride);
   if(!clients.length||!relayKey) return false;
-  if(!obj.from) obj.from=clientId;
+  prepareEnvelope(obj);
+  try{
+    if(JSON.stringify(obj).length>MAX_PEER_MESSAGE_CHARS) return false;
+  }catch(e){ return false; }
   relayChain=relayChain.then(function(){
     return encryptRelay(obj).then(function(payload){
       clients.forEach(function(c){
@@ -2887,7 +3028,11 @@ function publishRelay(topic,obj,clientsOverride){
   return true;
 }
 function publishRelayToGuest(guestClientId,obj){
-  if(!obj.from) obj.from=clientId;
+  prepareEnvelope(obj);
+  try{
+    if(JSON.stringify(obj).length>MAX_PEER_MESSAGE_CHARS) return false;
+  }catch(e){ return false; }
+  if(!connectedClients().length||!relayKey) return false;
   relayChain=relayChain.then(function(){
     var cached=relayIdCache[guestClientId];
     var idPromise=cached?Promise.resolve(cached):
@@ -2906,19 +3051,781 @@ function publishRelayToGuest(guestClientId,obj){
       });
     });
   }).catch(function(){});
+  return true;
 }
-function sendToHost(obj){
+function sendToHost(obj,opts){
   if(mode!=="guest") return false;
-  if(lockedHostId) obj.to=lockedHostId;
-  return publishRelay(relayBase()+"/to-host",obj);
+  if(!hostPeer) hostPeer=newHostPeer();
+  if(lockedHostId) hostPeer.peerId=lockedHostId;
+  return sendPeerMessage(hostPeer,obj,opts);
+}
+/* ===== 직접 연결(WebRTC) + 중계 자동 전환 =====
+   방에 들어온 친구와만 데이터 채널을 연다. 주소 확인 서버는 넣지 않고
+   집 안 주소(host 후보)만 허용한다. 연결 정보는 기존 중계로 암호화해
+   주고받고, 게임 메시지는 직접 통로가 열리면 그쪽으로, 아니면 중계로 간다.
+   모든 메시지에 고유 번호를 붙여 직접/중계 중복 도착을 한 번만 처리하고,
+   순서 번호로 경로가 바뀌어도 행동 순서가 뒤집히지 않게 한다. */
+function isPlainObject(v){ return !!v&&typeof v==="object"&&!Array.isArray(v); }
+function isValidPeerId(id){
+  return typeof id==="string"&&/^[A-Za-z0-9_-]{6,64}$/.test(id)&&
+    id!=="__proto__"&&id!=="constructor"&&id!=="prototype";
+}
+function validInt(v,min,max){
+  return typeof v==="number"&&isFinite(v)&&Math.floor(v)===v&&v>=min&&v<=max;
+}
+function rateAllow(key,limit,windowMs){
+  var now=Date.now(), arr=rateBuckets.get(key)||[];
+  while(arr.length&&arr[0]<=now-windowMs) arr.shift();
+  if(arr.length>=limit){ rateBuckets.set(key,arr); return false; }
+  arr.push(now); rateBuckets.set(key,arr);
+  if(rateBuckets.size>600){
+    rateBuckets.forEach(function(v,k){
+      if(!v.length||v[v.length-1]<=now-windowMs) rateBuckets.delete(k);
+    });
+  }
+  return true;
+}
+function rateForMessage(data){
+  var limits={hello:30,act:60,chat:12,ping:20,view:180,notice:60,
+    "rtc-signal":90,ack:240,bye:10,hostLeft:10,reject:10};
+  if(!rateAllow("all:"+data.from,300,10000)) return false;
+  return rateAllow(data.from+":"+data.t,limits[data.t]||30,10000);
+}
+function prepareEnvelope(obj){
+  obj._v=NET_VERSION;
+  if(!obj._mid) obj._mid=clientId+":"+(++messageCounter)+":"+randomToken("");
+  if(typeof obj._seq!=="number") obj._seq=++relaySeq;
+  if(typeof obj._ts!=="number") obj._ts=Date.now();
+  if(!obj.from) obj.from=clientId;
+  return obj;
+}
+function isDuplicateMessage(data){
+  var bySender=seenMessageIds.get(data.from);
+  if(!bySender){ bySender=new Map(); seenMessageIds.set(data.from,bySender); }
+  if(bySender.has(data._mid)) return true;
+  bySender.set(data._mid,Date.now());
+  while(bySender.size>1200){
+    var oldest=bySender.keys().next().value;
+    bySender.delete(oldest);
+  }
+  return false;
+}
+function isPrivateOrLocalAddress(addr){
+  if(typeof addr!=="string") return false;
+  addr=addr.trim().toLowerCase();
+  if(/^[a-z0-9-]+\.local$/.test(addr)) return true;
+  if(addr==="::1") return true;
+  var mapped=addr.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if(mapped) addr=mapped[1];
+  var v4=addr.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if(v4){
+    var a=Number(v4[1]),b=Number(v4[2]),c=Number(v4[3]),d=Number(v4[4]);
+    if(a>255||b>255||c>255||d>255) return false;
+    return a===10||a===127||(a===172&&b>=16&&b<=31)||
+      (a===192&&b===168)||(a===169&&b===254);
+  }
+  if(addr.indexOf(":")>=0){
+    var first=addr.split(":")[0];
+    if(!first) return false;
+    var head=parseInt(first,16);
+    if(isNaN(head)) return false;
+    return (head>=0xfe80&&head<=0xfebf)||(head>=0xfc00&&head<=0xfdff);
+  }
+  return false;
+}
+function parseIceCandidate(str){
+  if(typeof str!=="string"||str.length>1000) return null;
+  var parts=str.trim().split(/\s+/);
+  if(parts.length<8||parts[0].indexOf("candidate:")!==0) return null;
+  var typAt=parts.indexOf("typ");
+  if(typAt<0||typAt+1>=parts.length) return null;
+  return {protocol:String(parts[2]||"").toLowerCase(),address:parts[4],
+    port:Number(parts[5]),type:String(parts[typAt+1]||"").toLowerCase()};
+}
+function isAllowedIceCandidate(str){
+  var c=parseIceCandidate(str);
+  return !!c&&c.type==="host"&&(c.protocol==="udp"||c.protocol==="tcp")&&
+    validInt(c.port,1,65535)&&isPrivateOrLocalAddress(c.address);
+}
+/* SDP에서 집 밖 주소 후보를 제거한다. 카메라·마이크 같은 미디어 줄이
+   섞인 연결 정보는 통째로 버린다. 후보가 아직 없는 SDP는 뒤이어 오는
+   ICE 후보를 따로 검사하므로 허용한다. */
+function sanitizeSdp(sdp){
+  if(typeof sdp!=="string"||sdp.length<100||sdp.length>16000) return null;
+  var lines=sdp.split(/\r\n|\n/), media=lines.filter(function(l){ return l.indexOf("m=")===0; });
+  if(media.length!==1||!/^m=application \d+ (UDP\/DTLS\/SCTP|DTLS\/SCTP) webrtc-datachannel/.test(media[0]))
+    return null;
+  var kept=[];
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i];
+    if(line.length>1000) return null;
+    if(line.indexOf("a=rtpmap")===0||line.indexOf("a=fmtp")===0||
+       line.indexOf("a=ssrc")===0||line.indexOf("m=audio")===0||
+       line.indexOf("m=video")===0) return null;
+    if(line.indexOf("a=candidate:")===0){
+      if(isAllowedIceCandidate(line.slice(2))) kept.push(line);
+    }else if(line.indexOf("c=")===0){
+      kept.push("c=IN IP4 0.0.0.0");
+    }else if(line.indexOf("o=")===0){
+      var parts=line.split(/\s+/);
+      if(parts.length>=6) parts[parts.length-1]="127.0.0.1";
+      kept.push(parts.join(" "));
+    }else if(line){
+      kept.push(line);
+    }
+  }
+  return kept.join("\r\n")+"\r\n";
+}
+function validateAct(act){
+  if(!isPlainObject(act)) return false;
+  var types={play:1,respond:1,storePick:1,drawChoice:1,sidHeal:1,
+    endTurn:1,discard:1,reclaim:1,waitDecision:1};
+  if(!types[act.type]) return false;
+  if(act.cardId!==undefined&&act.cardId!==null&&!validInt(act.cardId,0,100000)) return false;
+  if(act.targetSeat!==undefined&&act.targetSeat!==null&&!validInt(act.targetSeat,-1,6)) return false;
+  if(act.targetCardId!==undefined&&act.targetCardId!==null&&
+     !validInt(act.targetCardId,0,100000)) return false;
+  if(act.cardIds!==undefined){
+    if(!Array.isArray(act.cardIds)||act.cardIds.length>20) return false;
+    for(var i=0;i<act.cardIds.length;i++)
+      if(!validInt(act.cardIds[i],0,100000)) return false;
+  }
+  if(act.choice!==undefined&&typeof act.choice!=="string"&&!isPlainObject(act.choice))
+    return false;
+  if(typeof act.choice==="string"&&act.choice.length>32) return false;
+  if(isPlainObject(act.choice)){
+    var keys=Object.keys(act.choice);
+    if(keys.length>10) return false;
+    for(var j=0;j<keys.length;j++){
+      var val=act.choice[keys[j]];
+      if(val!==null&&typeof val!=="boolean"&&typeof val!=="number"&&
+         !(typeof val==="string"&&val.length<=32)) return false;
+    }
+  }
+  return true;
+}
+function validateView(v){
+  if(!isPlainObject(v)||v.code!==roomCode||v.netVersion!==NET_VERSION) return false;
+  if(["lobby","playing","finished"].indexOf(v.status)<0) return false;
+  if(!validInt(v.totalPlayers,5,7)||!validInt(v.meSeat,-1,6)) return false;
+  if(!Array.isArray(v.players)||v.players.length<1||v.players.length>7) return false;
+  for(var i=0;i<v.players.length;i++){
+    var p=v.players[i];
+    if(!isPlainObject(p)||!validInt(p.seat,0,6)||typeof p.name!=="string"||
+       p.name.length>32||["human","ai"].indexOf(p.kind)<0||
+       typeof p.life!=="number"||typeof p.maxLife!=="number"||
+       !validInt(p.handCount,0,50)||!Array.isArray(p.inPlay)||p.inPlay.length>12||
+       typeof p.alive!=="boolean") return false;
+    if(p.characterId!==null&&p.characterId!==undefined&&
+       (typeof p.characterId!=="string"||p.characterId.length>32)) return false;
+    if(p.role!==null&&p.role!==undefined&&
+       ["sheriff","deputy","outlaw","renegade"].indexOf(p.role)<0) return false;
+    if(p.transport!==null&&p.transport!==undefined&&
+       ["host","direct","trying","relay"].indexOf(p.transport)<0) return false;
+    for(var a=0;a<p.inPlay.length;a++){
+      if(!isPlainObject(p.inPlay[a])||typeof p.inPlay[a].kind!=="string"||
+         p.inPlay[a].kind.length>32) return false;
+    }
+  }
+  if(!Array.isArray(v.myHand)||v.myHand.length>30) return false;
+  for(var b=0;b<v.myHand.length;b++){
+    if(!isPlainObject(v.myHand[b])||!validInt(v.myHand[b].id,0,100000)||
+       typeof v.myHand[b].kind!=="string"||v.myHand[b].kind.length>32) return false;
+  }
+  if(!Array.isArray(v.playable)||v.playable.length>40) return false;
+  for(var c=0;c<v.playable.length;c++){
+    var opt=v.playable[c];
+    if(!isPlainObject(opt)||!validInt(opt.cardId,0,100000)||
+       !Array.isArray(opt.targets)||opt.targets.length>7) return false;
+    for(var d=0;d<opt.targets.length;d++)
+      if(!validInt(opt.targets[d],0,6)) return false;
+  }
+  if(!Array.isArray(v.log)||v.log.length>80) return false;
+  for(var e=0;e<v.log.length;e++)
+    if(typeof v.log[e]!=="string"||v.log[e].length>500) return false;
+  if(!Array.isArray(v.chat)||v.chat.length>80) return false;
+  for(var f=0;f<v.chat.length;f++){
+    var msg=v.chat[f];
+    if(!isPlainObject(msg)||typeof msg.id!=="number"||
+       !validInt(msg.seat,-1,6)||typeof msg.name!=="string"||msg.name.length>32||
+       typeof msg.text!=="string"||msg.text.length>500) return false;
+  }
+  if(v.pending!==null){
+    if(!isPlainObject(v.pending)||typeof v.pending.type!=="string"||
+       v.pending.type.length>32) return false;
+    if(v.pending.storeCards!==undefined&&
+       (!Array.isArray(v.pending.storeCards)||v.pending.storeCards.length>10))
+      return false;
+    if(v.pending.kitCards!==undefined&&
+       (!Array.isArray(v.pending.kitCards)||v.pending.kitCards.length>10))
+      return false;
+  }
+  if(v.winner!==null&&v.winner!==undefined&&
+     (typeof v.winner!=="string"||v.winner.length>200)) return false;
+  if(v.winnerSeats!==undefined&&
+     (!Array.isArray(v.winnerSeats)||v.winnerSeats.length>7)) return false;
+  return true;
+}
+function validateSignal(data){
+  if(["offer","answer","ice"].indexOf(data.kind)<0) return false;
+  if(typeof data.sessionId!=="string"||!/^[A-Za-z0-9_-]{6,64}$/.test(data.sessionId))
+    return false;
+  if(data.kind==="offer"||data.kind==="answer"){
+    return isPlainObject(data.sdp)&&data.sdp.type===data.kind&&
+      !!sanitizeSdp(data.sdp.sdp);
+  }
+  if(data.candidate===null) return true;
+  if(!isPlainObject(data.candidate)) return false;
+  if(data.candidate.sdpMid!==null&&data.candidate.sdpMid!==undefined&&
+     (typeof data.candidate.sdpMid!=="string"||data.candidate.sdpMid.length>32))
+    return false;
+  if(data.candidate.sdpMLineIndex!==null&&data.candidate.sdpMLineIndex!==undefined&&
+     !validInt(data.candidate.sdpMLineIndex,0,4)) return false;
+  return isAllowedIceCandidate(data.candidate.candidate);
+}
+function validatePeerMessage(data){
+  if(!isPlainObject(data)||typeof data.t!=="string") return false;
+  if(!isValidPeerId(data.from)) return false;
+  if(data.to!==undefined&&data.to!==null&&!isValidPeerId(data.to)) return false;
+  if(typeof data._mid!=="string"||data._mid.length<8||data._mid.length>160) return false;
+  if(typeof data._seq!=="number"||!isFinite(data._seq)||data._seq<=0) return false;
+  if(typeof data._ts!=="number"||Math.abs(Date.now()-data._ts)>5*60*1000) return false;
+  var allowed=mode==="host"
+    ? {hello:1,act:1,chat:1,ping:1,bye:1,"rtc-signal":1,ack:1}
+    : mode==="guest"
+      ? {view:1,notice:1,reject:1,hostLeft:1,"rtc-signal":1,ack:1}
+      : {};
+  if(!allowed[data.t]) return false;
+  var ordered={hello:1,act:1,chat:1,ping:1,view:1,notice:1};
+  if(ordered[data.t]&&!validInt(data._oseq,1,1000000000)) return false;
+  if(data.t==="hello")
+    return typeof data.name==="string"&&data.name.length<=32&&
+      data.clientId===data.from&&
+      (data.joinNonce===undefined||typeof data.joinNonce==="string"&&data.joinNonce.length<=64);
+  if(data.t==="act") return validateAct(data.act);
+  if(data.t==="chat") return typeof data.text==="string"&&data.text.length<=500;
+  if(data.t==="view") return validateView(data.view);
+  if(data.t==="notice"||data.t==="reject")
+    return typeof data.text==="string"&&data.text.length<=500;
+  if(data.t==="rtc-signal") return validateSignal(data);
+  if(data.t==="ack")
+    return typeof data.ackMid==="string"&&data.ackMid.length<=160&&
+      validInt(data.ackOseq,1,1000000000);
+  return true;
+}
+function findPeerById(peerId){
+  if(mode==="guest") return hostPeer&&hostPeer.peerId===peerId?hostPeer:null;
+  if(mode==="host") return guestConns["mqtt:"+peerId]||null;
+  return null;
+}
+function peerDirectOpen(peer){
+  return !!(peer&&peer.transport==="direct"&&peer.rtc&&peer.rtc.dc&&
+    peer.rtc.dc.readyState==="open");
+}
+function sendPeerRelay(peer,obj){
+  if(mode==="host"&&peer.peerId) return publishRelayToGuest(peer.peerId,obj);
+  if(mode==="guest") return publishRelay(relayBase()+"/to-host",obj);
+  return false;
+}
+function retransmitUnacked(peer){
+  if(!peer||!peer.unacked.size) return true;
+  var allSent=true;
+  Array.from(peer.unacked.entries()).forEach(function(pair){
+    var entry=pair[1];
+    if(sendPeerRelay(peer,entry.obj)){
+      if(entry.timer) clearTimeout(entry.timer);
+      peer.unacked.delete(pair[0]);
+    }else allSent=false;
+  });
+  if(!allSent&&!peer.retransmitTimer){
+    peer.retransmitTimer=setTimeout(function(){
+      peer.retransmitTimer=null;
+      if(peer.unacked.size) retransmitUnacked(peer);
+    },5000);
+  }
+  return allSent;
+}
+function sendPeerMessage(peer,obj,opts){
+  opts=opts||{};
+  if(!peer||!isPlainObject(obj)) return false;
+  if(peer.peerId) obj.to=peer.peerId;
+  if(!opts.bypassOrder&&typeof obj._oseq!=="number") obj._oseq=++peer.outSeq;
+  prepareEnvelope(obj);
+  var direct=!opts.forceRelay&&peerDirectOpen(peer);
+  if(direct) obj._ack=true;
+  var text;
+  try{ text=JSON.stringify(obj); }catch(e){ return false; }
+  if(text.length>MAX_PEER_MESSAGE_CHARS) return false;
+  if(direct){
+    if(peer.unacked.size>=100||peer.rtc.dc.bufferedAmount>1048576){
+      peer.unacked.set(obj._oseq,{obj:obj,sentAt:Date.now(),timer:null});
+      return failDirect(peer,"direct-buffer-full");
+    }
+    var entry={obj:obj,sentAt:Date.now(),timer:null};
+    entry.timer=setTimeout(function(){
+      if(!peer.unacked.has(obj._oseq)) return;
+      if(peerDirectOpen(peer)) failDirect(peer,"ack-timeout");
+      else retransmitUnacked(peer);
+    },4000);
+    peer.unacked.set(obj._oseq,entry);
+    try{
+      peer.rtc.dc.send(text);
+      return true;
+    }catch(e){
+      return failDirect(peer,"direct-send-failed");
+    }
+  }
+  return sendPeerRelay(peer,obj);
+}
+function sendAck(data,via){
+  if(!data._ack||!validInt(data._oseq,1,1000000000)) return;
+  var ack={t:"ack",to:data.from,ackMid:data._mid,ackOseq:data._oseq};
+  prepareEnvelope(ack);
+  if(via==="direct"){
+    var peer=findPeerById(data.from);
+    if(peer&&peer.rtc&&peer.rtc.dc&&peer.rtc.dc.readyState==="open"){
+      try{ peer.rtc.dc.send(JSON.stringify(ack)); }catch(e){}
+    }
+    return;
+  }
+  if(mode==="host") publishRelayToGuest(data.from,ack);
+  else if(mode==="guest") publishRelay(relayBase()+"/to-host",ack);
+}
+function handleAck(data){
+  var peer=findPeerById(data.from);
+  if(!peer) return;
+  var entry=peer.unacked.get(data.ackOseq);
+  if(entry&&entry.obj._mid===data.ackMid){
+    if(entry.timer) clearTimeout(entry.timer);
+    peer.unacked.delete(data.ackOseq);
+  }
+}
+function dispatchPeerMessage(data,via){
+  if(mode==="host") onHostPeerMessage(data,via);
+  else if(mode==="guest") handleGuestData(data,via);
+}
+function scheduleOrderGap(sender,order){
+  if(order.timer) return;
+  order.timer=setTimeout(function(){
+    order.timer=null;
+    if(!order.buffer.size) return;
+    var seqs=Array.from(order.buffer.keys()).sort(function(a,b){ return a-b; });
+    order.expected=seqs[0];
+    while(order.buffer.has(order.expected)){
+      var item=order.buffer.get(order.expected);
+      order.buffer.delete(order.expected);
+      order.expected++;
+      dispatchPeerMessage(item.data,item.via);
+    }
+    if(order.buffer.size) scheduleOrderGap(sender,order);
+  },1200);
+}
+function orderedDispatch(data,via){
+  var order=inboundOrder.get(data.from);
+  if(!order){
+    order={expected:1,buffer:new Map(),timer:null};
+    inboundOrder.set(data.from,order);
+  }
+  if(data._oseq<order.expected) return;
+  if(data._oseq>order.expected){
+    if(order.buffer.size<100) order.buffer.set(data._oseq,{data:data,via:via});
+    scheduleOrderGap(data.from,order);
+    return;
+  }
+  dispatchPeerMessage(data,via);
+  order.expected++;
+  while(order.buffer.has(order.expected)){
+    var item=order.buffer.get(order.expected);
+    order.buffer.delete(order.expected);
+    order.expected++;
+    dispatchPeerMessage(item.data,item.via);
+  }
+  if(!order.buffer.size&&order.timer){
+    clearTimeout(order.timer); order.timer=null;
+  }
+}
+function handleVersionMismatch(data){
+  if(mode==="host"&&data.t==="hello"&&isValidPeerId(data.from)){
+    if(rateAllow("version:"+data.from,3,10000)){
+      publishRelayToGuest(data.from,{t:"reject",
+        text:"연결 버전이 달라. 방장이랑 친구 모두 새로고침해서 연결 버전 "+
+          NET_VERSION+" 로 맞춰줘."});
+    }
+  }else if(mode==="guest"&&!joinSettled&&(data.t==="view"||data.t==="reject")){
+    leaveToHome("연결 버전이 달라. 방장이랑 친구 모두 새로고침해서 연결 버전 "+
+      NET_VERSION+" 로 맞춰줘.");
+  }
+}
+function receiveEnvelope(data,via,topic){
+  if(!isPlainObject(data)||typeof data.t!=="string") return;
+  if(topic&&topic===relayBase()+"/claim"){
+    if(mode!=="host"||["hostProbe","hostAlive"].indexOf(data.t)<0) return;
+    if(data._v===NET_VERSION){
+      if(!isValidPeerId(data.from)||typeof data._mid!=="string"||
+         typeof data._ts!=="number"||Math.abs(Date.now()-data._ts)>5*60*1000) return;
+      if(isDuplicateMessage(data)) return;
+      if(!rateAllow("claim:"+data.from,20,10000)) return;
+    }else{
+      if(!isValidPeerId(data.from)||data.from===clientId) return;
+      if(!rateAllow("claim-old:"+data.from,5,10000)) return;
+    }
+    onClaimMessage(data);
+    return;
+  }
+  if(data._v!==NET_VERSION){ handleVersionMismatch(data); return; }
+  if(!validatePeerMessage(data)) return;
+  if(data.from===clientId) return;
+  if(data.to&&data.to!==clientId) return;
+  if(isDuplicateMessage(data)){ sendAck(data,via); return; }
+  if(!rateForMessage(data)) return;
+  if(mode==="host"){
+    var guest=guestConns["mqtt:"+data.from];
+    if(guest){
+      guest.lastSeenAt=Date.now();
+      mqttGuestSeen[data.from]=guest.lastSeenAt;
+    }
+  }else if(mode==="guest"&&lockedHostId===data.from){
+    lastHostMsgAt=Date.now(); hostLostNotice=false;
+    if(hostPeer) hostPeer.lastSeenAt=lastHostMsgAt;
+  }
+  sendAck(data,via);
+  var bypass={ack:1,"rtc-signal":1,bye:1,hostLeft:1,reject:1};
+  if(bypass[data.t]) dispatchPeerMessage(data,via);
+  else orderedDispatch(data,via);
+}
+function handleDirectMessage(peer,raw){
+  if(!rateAllow("direct-inbound:"+peer.peerId,300,10000)) return;
+  if(typeof raw!=="string"||raw.length>MAX_PEER_MESSAGE_CHARS) return;
+  var data;
+  try{ data=JSON.parse(raw); }catch(e){ return; }
+  if(!isPlainObject(data)||data.from!==peer.peerId||data.to!==clientId) return;
+  receiveEnvelope(data,"direct",null);
+}
+function transportLabel(t){
+  return t==="direct"?"직접 연결":t==="trying"?"직접 시도 중":"중계 연결";
+}
+function updateConnChip(){
+  var chip=$("conn-chip");
+  if(!chip) return;
+  if(!inRoom||mode==="solo"||!mode){ chip.hidden=true; return; }
+  chip.hidden=false;
+  var text="",cls="relay",title="";
+  if(mode==="guest"){
+    if(!joinSettled){
+      text="연결 중"; cls="trying";
+      title="방장 찾는 중이야. 연결 버전 "+NET_VERSION;
+    }else if(hostPeer&&hostPeer.transport==="direct"){
+      text="직접 연결"; cls="direct";
+      title="같은 와이파이에서 방장과 직접 연결됐어. 게임 데이터는 중계 서버를 거치지 않아.";
+    }else if(hostPeer&&hostPeer.transport==="trying"){
+      text="직접 시도 중"; cls="trying";
+      title="같은 와이파이 직접 연결을 시도 중이야. 그동안 게임은 중계로 이어져.";
+    }else{
+      text="중계 연결"; cls="relay";
+      title="중계 서버로 방장과 연결됐어. 다른 네트워크에서도 이렇게 플레이해.";
+    }
+  }else if(mode==="host"){
+    var peers=Object.keys(guestConns).map(function(k){ return guestConns[k]; })
+      .filter(function(g){ return g.seat>=0; });
+    if(!peers.length){
+      text=relayState==="ready"?"친구 대기 · 중계 준비":"연결 준비 중";
+      cls=relayState==="ready"?"relay":"trying";
+      title="친구가 들어오면 같은 와이파이 직접 연결을 시도하고, 안 되면 중계로 이어져. 연결 버전 "+NET_VERSION;
+    }else{
+      var direct=peers.filter(function(g){ return g.transport==="direct"; }).length;
+      var trying=peers.filter(function(g){ return g.transport==="trying"; }).length;
+      var relay=peers.length-direct-trying;
+      var parts=[];
+      if(direct) parts.push("직접 "+direct+"명");
+      if(trying) parts.push("시도 중 "+trying+"명");
+      if(relay) parts.push("중계 "+relay+"명");
+      text=parts.join(" · ");
+      cls=direct===peers.length?"direct":trying?"trying":"relay";
+      title="친구별 연결 방식이야. 직접은 같은 와이파이, 중계는 중계 서버를 거치는 연결이야.";
+    }
+  }
+  chip.textContent=text;
+  chip.className="conn-chip "+cls;
+  chip.title=title;
+  chip.setAttribute("aria-label",title);
+}
+var transportBroadcastTimer=null;
+function scheduleTransportBroadcast(){
+  if(mode!=="host"||!inRoom||!state||transportBroadcastTimer) return;
+  transportBroadcastTimer=setTimeout(function(){
+    transportBroadcastTimer=null;
+    if(mode==="host"&&inRoom&&state) broadcast();
+  },0);
+}
+function sendSignal(peer,obj){
+  if(!peer||!peer.peerId) return false;
+  obj.to=peer.peerId;
+  prepareEnvelope(obj);
+  if(mode==="host") return publishRelayToGuest(peer.peerId,obj);
+  if(mode==="guest") return publishRelay(relayBase()+"/to-host",obj);
+  return false;
+}
+function closeRtc(peer){
+  var rtc=peer&&peer.rtc;
+  if(!rtc) return;
+  rtc.closed=true;
+  if(rtc.timer) clearTimeout(rtc.timer);
+  peer.rtc=null;
+  try{
+    if(rtc.dc){
+      rtc.dc.onopen=rtc.dc.onmessage=rtc.dc.onclose=rtc.dc.onerror=null;
+      rtc.dc.close();
+    }
+  }catch(e){}
+  try{
+    rtc.pc.onicecandidate=null;
+    rtc.pc.onconnectionstatechange=null;
+    rtc.pc.oniceconnectionstatechange=null;
+    rtc.pc.ondatachannel=null;
+    rtc.pc.close();
+  }catch(e){}
+}
+function failDirect(peer,reason){
+  if(!peer) return false;
+  var wasActive=peer.transport!=="relay"||!!peer.rtc;
+  closeRtc(peer);
+  peer.transport="relay";
+  updateConnChip();
+  var sent=retransmitUnacked(peer);
+  if(wasActive&&mode==="host"&&findPeerById(peer.peerId)===peer)
+    scheduleTransportBroadcast();
+  if(wasActive&&mode==="guest"&&joinSettled&&!leaving&&hostPeer===peer)
+    sendToHost({t:"ping"});
+  if(peer.directOpenedOnce&&peer.attempts<4&&mode==="host"&&
+     findPeerById(peer.peerId)===peer&&peer.seat>=0&&!peer.retryTimer){
+    peer.retryTimer=setTimeout(function(){
+      peer.retryTimer=null;
+      startHostDirect(peer);
+    },5000);
+  }
+  return sent;
+}
+function disposePeer(peer){
+  if(!peer) return;
+  if(peer.retryTimer){ clearTimeout(peer.retryTimer); peer.retryTimer=null; }
+  if(peer.retransmitTimer){ clearTimeout(peer.retransmitTimer); peer.retransmitTimer=null; }
+  peer.unacked.forEach(function(entry){
+    if(entry.timer) clearTimeout(entry.timer);
+  });
+  peer.unacked.clear();
+  closeRtc(peer);
+  peer.transport="relay";
+}
+function resetTransportState(){
+  Object.keys(guestConns).forEach(function(k){ disposePeer(guestConns[k]); });
+  if(hostPeer) disposePeer(hostPeer);
+  hostPeer=null;
+  pendingHostSignals=[];
+  seenMessageIds.clear();
+  inboundOrder.forEach(function(order){
+    if(order.timer) clearTimeout(order.timer);
+  });
+  inboundOrder.clear();
+  rateBuckets.clear();
+  if(transportBroadcastTimer){
+    clearTimeout(transportBroadcastTimer); transportBroadcastTimer=null;
+  }
+}
+function attachDataChannel(peer,rtc,dc){
+  if(!dc||dc.label!=="bang-game-v7"){
+    try{ if(dc) dc.close(); }catch(e){}
+    failDirect(peer,"bad-channel");
+    return false;
+  }
+  rtc.dc=dc;
+  dc.binaryType="arraybuffer";
+  dc.onopen=function(){
+    if(peer.rtc!==rtc||rtc.closed) return;
+    rtc.opened=true;
+    peer.directOpenedOnce=true;
+    peer.transport="direct";
+    peer.lastSeenAt=Date.now();
+    if(rtc.timer){ clearTimeout(rtc.timer); rtc.timer=null; }
+    updateConnChip();
+    if(mode==="host"){
+      mqttGuestSeen[peer.peerId]=peer.lastSeenAt;
+      scheduleTransportBroadcast();
+    }else if(mode==="guest"){
+      lastHostMsgAt=Date.now();
+      sendToHost({t:"ping"});
+    }
+  };
+  dc.onmessage=function(e){
+    if(peer.rtc!==rtc||rtc.closed) return;
+    handleDirectMessage(peer,e.data);
+  };
+  dc.onclose=function(){
+    if(peer.rtc===rtc) failDirect(peer,"channel-closed");
+  };
+  dc.onerror=function(){
+    if(peer.rtc===rtc) failDirect(peer,"channel-error");
+  };
+  return true;
+}
+function makeRtcPeer(peer,sessionId){
+  /* iceServers를 비워 주소 확인 서버를 쓰지 않는다. 집 안 주소 후보만
+     아래 검사에서 통과하므로 같은 와이파이에서만 직접 연결된다. */
+  var pc=new RTCPeerConnection({iceServers:[],iceCandidatePoolSize:0,
+    bundlePolicy:"max-bundle"});
+  var rtc={pc:pc,dc:null,sessionId:sessionId,pendingIce:[],
+    remoteSet:false,opened:false,closed:false,timer:null};
+  peer.rtc=rtc;
+  peer.transport="trying";
+  updateConnChip();
+  pc.onicecandidate=function(e){
+    if(peer.rtc!==rtc||rtc.closed) return;
+    if(e.candidate){
+      if(!isAllowedIceCandidate(e.candidate.candidate)) return;
+      sendSignal(peer,{t:"rtc-signal",kind:"ice",sessionId:sessionId,
+        candidate:{candidate:e.candidate.candidate,sdpMid:e.candidate.sdpMid,
+          sdpMLineIndex:e.candidate.sdpMLineIndex}});
+    }else{
+      sendSignal(peer,{t:"rtc-signal",kind:"ice",sessionId:sessionId,candidate:null});
+    }
+  };
+  pc.onconnectionstatechange=function(){
+    if(peer.rtc!==rtc) return;
+    var st=pc.connectionState;
+    if(st==="failed"||st==="closed"||st==="disconnected")
+      failDirect(peer,"pc-"+st);
+  };
+  pc.oniceconnectionstatechange=function(){
+    if(peer.rtc!==rtc) return;
+    var st=pc.iceConnectionState;
+    if(st==="failed"||st==="closed"||st==="disconnected")
+      failDirect(peer,"ice-"+st);
+  };
+  return rtc;
+}
+function flushPendingIce(peer,rtc){
+  var list=rtc.pendingIce;
+  rtc.pendingIce=[];
+  return Promise.all(list.map(function(c){
+    return rtc.pc.addIceCandidate(c).catch(function(){});
+  }));
+}
+function addRemoteIce(peer,data){
+  var rtc=peer&&peer.rtc;
+  if(!rtc||rtc.sessionId!==data.sessionId||!data.candidate) return;
+  if(!isAllowedIceCandidate(data.candidate.candidate)) return;
+  var cand={candidate:data.candidate.candidate,
+    sdpMid:data.candidate.sdpMid,sdpMLineIndex:data.candidate.sdpMLineIndex};
+  if(!rtc.remoteSet){
+    if(rtc.pendingIce.length<50) rtc.pendingIce.push(cand);
+    return;
+  }
+  rtc.pc.addIceCandidate(cand).catch(function(){});
+}
+function startHostDirect(peer){
+  if(mode!=="host"||!peer||peer.seat<0||typeof RTCPeerConnection==="undefined"||
+     peer.rtc||peer.transport==="direct"||peer.transport==="trying") return false;
+  if(peer.attempts>=1&&!peer.directOpenedOnce) return false;
+  if(peer.attempts>=4) return false;
+  peer.attempts++;
+  var sessionId=randomToken("s"), rtc=null;
+  try{
+    rtc=makeRtcPeer(peer,sessionId);
+    var dc=rtc.pc.createDataChannel("bang-game-v7",{ordered:true});
+    if(!attachDataChannel(peer,rtc,dc)) return false;
+  }catch(e){
+    if(rtc) failDirect(peer,"create-failed");
+    else { peer.transport="relay"; updateConnChip(); }
+    return false;
+  }
+  rtc.timer=setTimeout(function(){
+    if(peer.rtc===rtc&&!rtc.opened) failDirect(peer,"timeout");
+  },DIRECT_TIMEOUT_MS);
+  rtc.pc.createOffer().then(function(offer){
+    return rtc.pc.setLocalDescription(offer);
+  }).then(function(){
+    if(peer.rtc!==rtc||rtc.closed) return;
+    var sdp=sanitizeSdp(rtc.pc.localDescription&&rtc.pc.localDescription.sdp);
+    if(!sdp){ failDirect(peer,"bad-local-sdp"); return; }
+    sendSignal(peer,{t:"rtc-signal",kind:"offer",sessionId:sessionId,
+      sdp:{type:"offer",sdp:sdp}});
+    scheduleTransportBroadcast();
+  }).catch(function(){
+    if(peer.rtc===rtc) failDirect(peer,"offer-failed");
+  });
+  return true;
+}
+function handleHostSignal(data){
+  var peer=guestConns["mqtt:"+data.from];
+  /* 방에 들어온 친구의, 방장이 시작한 연결 정보만 받는다. */
+  if(!peer||peer.seat<0||!peer.rtc||peer.rtc.sessionId!==data.sessionId) return;
+  if(data.kind==="answer"){
+    var rtc=peer.rtc;
+    if(rtc.remoteSet) return;
+    var sdp=sanitizeSdp(data.sdp.sdp);
+    if(!sdp){ failDirect(peer,"bad-answer"); return; }
+    rtc.pc.setRemoteDescription({type:"answer",sdp:sdp}).then(function(){
+      rtc.remoteSet=true;
+      return flushPendingIce(peer,rtc);
+    }).catch(function(){
+      if(peer.rtc===rtc) failDirect(peer,"answer-failed");
+    });
+  }else if(data.kind==="ice"){
+    addRemoteIce(peer,data);
+  }
+}
+function handleGuestSignal(data){
+  if(mode!=="guest"||!hostPeer||data.from!==lockedHostId||
+     hostPeer.peerId!==data.from) return;
+  if(data.kind==="ice"){ addRemoteIce(hostPeer,data); return; }
+  if(data.kind!=="offer") return;
+  if(hostPeer.rtc&&hostPeer.rtc.sessionId===data.sessionId) return;
+  if(peerDirectOpen(hostPeer)) return;
+  if(typeof RTCPeerConnection==="undefined"){
+    hostPeer.transport="relay"; updateConnChip(); return;
+  }
+  if(hostPeer.attempts>=4&&hostPeer.directOpenedOnce) return;
+  closeRtc(hostPeer);
+  hostPeer.attempts++;
+  var rtc=null;
+  try{
+    rtc=makeRtcPeer(hostPeer,data.sessionId);
+  }catch(e){
+    hostPeer.transport="relay"; updateConnChip(); return;
+  }
+  rtc.timer=setTimeout(function(){
+    if(hostPeer&&hostPeer.rtc===rtc&&!rtc.opened)
+      failDirect(hostPeer,"timeout");
+  },DIRECT_TIMEOUT_MS);
+  rtc.pc.ondatachannel=function(e){
+    if(hostPeer&&hostPeer.rtc===rtc) attachDataChannel(hostPeer,rtc,e.channel);
+  };
+  var remoteSdp=sanitizeSdp(data.sdp.sdp);
+  if(!remoteSdp){ failDirect(hostPeer,"bad-offer"); return; }
+  rtc.pc.setRemoteDescription({type:"offer",sdp:remoteSdp}).then(function(){
+    rtc.remoteSet=true;
+    return flushPendingIce(hostPeer,rtc);
+  }).then(function(){
+    return rtc.pc.createAnswer();
+  }).then(function(answer){
+    return rtc.pc.setLocalDescription(answer);
+  }).then(function(){
+    if(!hostPeer||hostPeer.rtc!==rtc||rtc.closed) return;
+    var sdp=sanitizeSdp(rtc.pc.localDescription&&rtc.pc.localDescription.sdp);
+    if(!sdp){ failDirect(hostPeer,"bad-local-sdp"); return; }
+    sendSignal(hostPeer,{t:"rtc-signal",kind:"answer",
+      sessionId:data.sessionId,sdp:{type:"answer",sdp:sdp}});
+  }).catch(function(){
+    if(hostPeer&&hostPeer.rtc===rtc) failDirect(hostPeer,"answer-failed");
+  });
 }
 function createRoom(){
   if(!checkName()) return;
   homeNotice(""); setBusy(true,"방 여는 중…");
   netGen++; var gen=netGen;
+  resetTransportState();
   mode="host"; roomCode=makeCode(); relayState="";
   claimPending=true; claimAttempts=0; roomCreatedAt=Date.now(); lockedHostId=null;
-  relaySeq=Date.now(); lastRelaySeq={}; relayIdCache={};
+  relaySeq=Date.now(); relayIdCache={};
   relayForCode=""; relayKey=null; relayTopicBase=""; leavePayload=null;
   state=newRoomState(totalPlayers,difficulty);
   state.players.push(newPlayer(0,myName,true,clientId));
@@ -2978,8 +3885,11 @@ function restartRelay(){
   if(claimTimer){ clearTimeout(claimTimer); claimTimer=null; }
   var clients=mqttClients; mqttClients=[];
   clients.forEach(function(c){ try{c.client.end(true);}catch(e){} });
+  resetTransportState();
+  guestConns={}; connectedSeats={0:true};
   mqttGuestSeen={}; relayState=""; claimPending=true; roomCreatedAt=Date.now();
-  relayForCode=""; relayKey=null; relayTopicBase=""; leavePayload=null; lastRelaySeq={};
+  relayForCode=""; relayKey=null; relayTopicBase=""; leavePayload=null;
+  relaySeq=Date.now(); updateConnChip();
   startRelay(netGen);
   scheduleHostEnterTimeout(netGen);
 }
@@ -3047,14 +3957,15 @@ function connectRelayBroker(url,gen){
     }
   });
   client.on("message",function(topic,payload){
-    if(gen!==netGen) return;
+    if(gen!==netGen||payload.length>MAX_RELAY_PAYLOAD_CHARS) return;
+    if(!rateAllow("relay-inbound",1200,10000)) return;
     decryptRelay(payload.toString()).then(function(data){
       if(data&&gen===netGen) onRelayMessage(topic,data);
     });
   });
-  client.on("close",function(){ entry.connected=false; updateRelayState();
+  client.on("close",function(){ entry.connected=false; updateRelayState(); updateConnChip();
     if(mode==="host"&&inRoom) broadcast(); else if(mode==="guest") updateGuestConnStatus(); });
-  client.on("offline",function(){ entry.connected=false; updateRelayState();
+  client.on("offline",function(){ entry.connected=false; updateRelayState(); updateConnChip();
     if(mode==="host"&&inRoom) broadcast(); else if(mode==="guest") updateGuestConnStatus(); });
   client.on("error",function(){});
 }
@@ -3065,40 +3976,35 @@ function updateRelayState(){
   else if(!any&&relayState==="ready"){ relayState=""; if(inRoom) broadcast(); }
 }
 function onRelayMessage(topic,data){
-  if(mode==="host"){
-    if(topic===relayBase()+"/claim") onClaimMessage(data);
-    else onRelayGuestMessage(data);
-  }else if(mode==="guest"){
-    handleGuestData(data);
-  }
+  receiveEnvelope(data,"relay",topic);
 }
-function onRelayGuestMessage(data){
-  if(!data||!data.from||mode!=="host"||!state) return;
-  if(data.to&&data.to!==clientId) return;   /* 다른 방 방장에게 보낸 메시지 */
+function onHostPeerMessage(data,via){
+  if(mode!=="host"||!state) return;
   var key="mqtt:"+data.from;
-  mqttGuestSeen[data.from]=Date.now();
-  var send=function(obj){ publishRelayToGuest(data.from,obj); };
-  if(data.t==="hello") guestHello(key,data,send,function(){});
-  else if(data.t==="bye") guestLeft(key);
+  if(data.t==="hello"){ guestHello(key,data); return; }
+  var peer=guestConns[key];
+  if(!peer) return;   /* 방에 들어온 친구의 메시지만 받는다 */
+  peer.lastSeenAt=Date.now();
+  mqttGuestSeen[data.from]=peer.lastSeenAt;
+  if(data.t==="bye") guestLeft(key);
+  else if(data.t==="ack") handleAck(data);
+  else if(data.t==="rtc-signal") handleHostSignal(data);
   else if(data.t==="ping"){
-    var g=guestConns[key];
-    if(g) send({t:"view",view:buildView(g.seat)});
+    peer.conn.send({t:"view",view:buildView(peer.seat)});
   }
   else if(data.t==="act"){
-    var g2=guestConns[key];
-    if(g2) applyAct(g2.seat,data.act||{});
+    if(peer.seat>=0) applyAct(peer.seat,data.act||{});
   }
   else if(data.t==="chat"){
-    var g3=guestConns[key];
-    if(g3&&g3.seat>=0){
+    if(peer.seat>=0&&state.players[peer.seat]){
       var text=String(data.text||"").trim().slice(0,200);
-      if(text){ addChat(g3.seat,state.players[g3.seat].name,text); broadcast(); }
+      if(text){ addChat(peer.seat,state.players[peer.seat].name,text); broadcast(); }
     }
   }
 }
-function guestHello(key,data,send,closeFn){
+function guestHello(key,data){
   var name=String(data.name||"손님").trim().slice(0,12)||"손님";
-  var token=String(data.clientId||key);
+  var token=data.from;
   var hash=hashToken(token);
   var seat=-1, i, p;
   for(i=0;i<state.players.length;i++){
@@ -3121,31 +4027,71 @@ function guestHello(key,data,send,closeFn){
   }else if(state.status==="lobby"){
     var humans=state.players.filter(function(q){return q.kind==="human";}).length;
     if(humans>=7){
-      try{send({t:"reject",text:"방이 가득 찼어 (최대 7명)."});}catch(e){}
-      setTimeout(function(){ try{closeFn();}catch(e){} },300);
+      publishRelayToGuest(data.from,{t:"reject",joinNonce:data.joinNonce||null,
+        text:"방이 가득 찼어 (최대 7명)."});
       return;
     }
     seat=state.players.length;
     state.players.push(newPlayer(seat,name,false,token));
   }else{
     seat=-1; /* 게임 중 새 접속은 관전 */
+    if(!guestConns[key]&&Object.keys(guestConns).length>=16){
+      publishRelayToGuest(data.from,{t:"reject",joinNonce:data.joinNonce||null,
+        text:"관전 자리가 가득 찼어."});
+      return;
+    }
   }
-  guestConns[key]={conn:{send:send,close:closeFn},seat:seat};
+  if(seat>=0){
+    Object.keys(guestConns).forEach(function(k){
+      var other=guestConns[k];
+      if(k!==key&&other.seat===seat){
+        disposePeer(other);
+        inboundOrder.delete(other.peerId);
+        delete guestConns[k];
+        delete mqttGuestSeen[other.peerId];
+      }
+    });
+  }
+  var peer=guestConns[key];
+  if(!peer){
+    peer={peerId:data.from,seat:seat,transport:"relay",rtc:null,outSeq:0,
+      unacked:new Map(),attempts:0,directOpenedOnce:false,
+      lastSeenAt:Date.now(),joinNonce:data.joinNonce||null,
+      retryTimer:null,retransmitTimer:null,conn:null};
+    guestConns[key]=peer;
+  }else{
+    peer.seat=seat;
+    peer.lastSeenAt=Date.now();
+    if(data.joinNonce) peer.joinNonce=data.joinNonce;
+  }
+  peer.conn={
+    send:function(obj){
+      if(obj.t==="view"&&peer.joinNonce) obj.joinNonce=peer.joinNonce;
+      return sendPeerMessage(peer,obj);
+    },
+    close:function(){ guestLeft(key); }
+  };
+  mqttGuestSeen[data.from]=peer.lastSeenAt;
   if(seat>=0) connectedSeats[seat]=true;
   broadcast();
+  updateConnChip();
+  /* 방에 들어온 뒤에만 직접 연결을 시도한다. 게임은 그동안 중계로 이어진다. */
+  if(seat>=0) startHostDirect(peer);
 }
 function guestLeft(key){
-  var g=guestConns[key];
-  if(!g) return;
+  var peer=guestConns[key];
+  if(!peer) return;
   delete guestConns[key];
-  if(key.indexOf("mqtt:")===0) delete mqttGuestSeen[key.slice(5)];
-  if(!state) return;
-  var seat=g.seat;
-  if(seat<0){ broadcast(); return; }
+  disposePeer(peer);
+  delete mqttGuestSeen[peer.peerId];
+  inboundOrder.delete(peer.peerId);
+  if(!state){ updateConnChip(); return; }
+  var seat=peer.seat;
+  if(seat<0){ broadcast(); updateConnChip(); return; }
   /* 같은 자리에 다른 연결이 남아 있으면 유지 */
   var still=false;
   Object.keys(guestConns).forEach(function(k){ if(guestConns[k].seat===seat) still=true; });
-  if(still) return;
+  if(still){ updateConnChip(); return; }
   delete connectedSeats[seat];
   if(state.status==="lobby"){
     var name=state.players[seat]?state.players[seat].name:"";
@@ -3166,6 +4112,7 @@ function guestLeft(key){
     if(p&&p.alive) log(state,p.name+"의 연결이 끊겼습니다. 다시 접속하면 자리로 돌아올 수 있습니다.");
   }
   broadcast();
+  updateConnChip();
 }
 /* ===== 접속 (손님 쪽) ===== */
 function updateGuestConnStatus(){
@@ -3191,10 +4138,12 @@ function joinRoom(){
   }
   homeNotice(""); setBusy(true,"접속 중…");
   netGen++; var gen=netGen;
+  resetTransportState();
   mode="guest"; roomCode=code; joinSettled=false;
   guestEverConnected=false; guestJoinStartedAt=Date.now();
   lockedHostId=null; hostLostNotice=false;
-  relaySeq=Date.now(); lastRelaySeq={};
+  hostPeer=newHostPeer();
+  relaySeq=Date.now();
   relayForCode=""; relayKey=null; relayTopicBase=""; leavePayload=null;
   connStatus("중계 서버에 연결 중…");
   startRelay(gen);
@@ -3216,30 +4165,61 @@ function joinRoom(){
 }
 function sendHello(){
   if(mode!=="guest") return;
-  sendToHost({t:"hello",name:myName,clientId:clientId});
+  if(!hostPeer) hostPeer=newHostPeer();
+  sendToHost({t:"hello",name:myName,clientId:clientId,
+    joinNonce:hostPeer.joinNonce},{forceRelay:true});
 }
-function handleGuestData(data){
-  if(!data||typeof data!=="object") return;
+function handleGuestData(data,via){
+  if(mode!=="guest") return;
   if(data.from&&lockedHostId&&data.from!==lockedHostId) return;
-  lastHostMsgAt=Date.now(); hostLostNotice=false;
+  if(data.t==="ack"){ handleAck(data); return; }
+  if(data.t==="rtc-signal"){
+    if(!lockedHostId){
+      var now=Date.now();
+      pendingHostSignals=pendingHostSignals.filter(function(item){
+        return now-item.at<10000;
+      });
+      if(pendingHostSignals.length<60)
+        pendingHostSignals.push({data:data,at:now});
+      return;
+    }
+    handleGuestSignal(data);
+    return;
+  }
   if(data.t==="view"){
-    if(data.from&&lockedHostId!==data.from){ lockedHostId=data.from; prepareLeavePayload(); }
+    if(!hostPeer) hostPeer=newHostPeer();
+    if(data.joinNonce!==hostPeer.joinNonce) return;
+    if(!lockedHostId){
+      lockedHostId=data.from;
+      hostPeer.peerId=data.from;
+      prepareLeavePayload();
+    }
+    lastHostMsgAt=Date.now(); hostLostNotice=false;
+    hostPeer.lastSeenAt=lastHostMsgAt;
     if(!joinSettled){
       joinSettled=true; clearJoinTimers(); setBusy(false); connStatus("");
       if(guestHelloTimer){ clearInterval(guestHelloTimer); guestHelloTimer=null; }
       enterRoomScreen();
       startRelayPing();
+      var pending=pendingHostSignals;
+      pendingHostSignals=[];
+      pending.forEach(function(item){
+        if(item.data.from===lockedHostId&&Date.now()-item.at<10000)
+          handleGuestSignal(item.data);
+      });
     }
-    view=data.view; render();
-  }else if(data.t==="notice"){ showNotice(data.text); }
-  else if(data.t==="reject"){
+    view=data.view; render(); updateConnChip();
+  }else if(data.t==="notice"){
+    if(lockedHostId===data.from) showNotice(data.text);
+  }else if(data.t==="reject"){
+    if(data.joinNonce&&hostPeer&&data.joinNonce!==hostPeer.joinNonce) return;
     if(!joinSettled){
       joinSettled=true; clearJoinTimers();
       leaveToHome(data.text||"방에 들어가지 못했어.");
     }
-  }
-  else if(data.t==="hostLeft"){
-    if(lockedHostId&&!leaving) leaveToHome("방장이 나가서 게임이 끝났어.");
+  }else if(data.t==="hostLeft"){
+    if(lockedHostId&&data.from===lockedHostId&&!leaving)
+      leaveToHome("방장이 나가서 게임이 끝났어.");
   }
 }
 function startRelayPing(){
@@ -3259,6 +4239,8 @@ function startRelayPing(){
 function soloGame(){
   if(!checkName()) return;
   homeNotice("");
+  resetTransportState();
+  guestConns={}; hostPeer=null;
   mode="solo"; roomCode="";
   state=newRoomState(totalPlayers,difficulty);
   state.players.push(newPlayer(0,myName,true,clientId));
@@ -3383,18 +4365,22 @@ function statusInfo(){
     extra=" ("+secsLeft+"초)";
   return {text:(cur?cur.name:"")+"의 차례"+extra,tone:""};
 }
-/* 새 판이 시작되면 시작 화면을 띄운다. 방장이 알려준 남은 시간만큼
-   카운트다운하고, 그동안 게임 진행은 방장 쪽에서 멈춰 있다.
-   판 번호(gameSeq)가 바뀔 때만 새로 띄우므로, 중간에 재접속한 사람은
-   시작 화면이 이미 끝났으면 보지 않는다. */
+/* 새 판이 시작되면 시작 화면을 띄운다. 숫자 카운트다운 없이 문구와
+   역할 정보를 보여주고, 방장이 알려준 시간이 끝나갈 때 부드럽게 사라진다.
+   그동안 게임 진행은 방장 쪽에서 멈춰 있다. 판 번호(gameSeq)가 바뀔 때만
+   새로 띄우므로, 중간에 재접속한 사람은 시작 화면이 이미 끝났으면 보지 않는다. */
 function hideGameIntro(){
   if(introTimer){ clearInterval(introTimer); introTimer=null; }
   introDeadline=0;
-  var el=$("game-intro"); if(el) el.hidden=true;
+  var el=$("game-intro");
+  if(el){ el.classList.remove("leaving"); el.hidden=true; }
 }
 function updateGameIntro(){
   if(!view||view.status!=="playing"){ hideGameIntro(); return; }
-  if(!view.gameSeq||view.gameSeq===introSeq) return;
+  if(view.gameSeq&&view.gameSeq===introSeq){
+    if(!(view.introMsLeft>0)) hideGameIntro();
+    return;
+  }
   if(!(view.introMsLeft>600)) { introSeq=view.gameSeq; return; }
   introSeq=view.gameSeq;
   introDeadline=Date.now()+view.introMsLeft;
@@ -3404,42 +4390,65 @@ function updateGameIntro(){
   hideModal();
   var me=view.players.filter(function(p){return p.seat===view.meSeat;})[0];
   var sheriff=view.players.filter(function(p){return p.role==="sheriff";})[0];
-  var html='<p class="intro-kicker">★ ★ ★</p>';
-  html+='<h2 class="intro-title">'+(view.gameSeq>1?"새 게임 시작!":"게임 시작!")+'</h2>';
+  var html='<p class="intro-kicker" aria-hidden="true">★ ★ ★</p>';
+  html+='<h2 class="intro-title"><span>카드가 섞였다.</span>'+
+    '<span class="fate">운명을 받아들여라.</span></h2>';
+  html+='<div class="intro-rule" aria-hidden="true"><span>★</span></div>';
+  html+='<div class="intro-grid">';
+  html+='<section class="intro-box"><p class="intro-box-label">내 역할</p>';
   if(me&&view.myRole){
-    html+='<div class="intro-me">';
-    if(me.characterId)
-      html+='<span class="intro-face" style="'+faceStyle(me.characterId)+'">'+
-        '<span class="role-badge" style="'+roleStyle(view.myRole)+'"></span></span>';
-    html+='<div><div class="intro-role">내 역할<b>'+ROLE_META[view.myRole].name+'</b></div>'+
-      '<div class="intro-goal">'+esc(ROLE_META[view.myRole].goal)+'</div></div></div>';
-    if(me.characterName)
-      html+='<p class="intro-char">내 캐릭터는 <b>'+esc(me.characterName)+'</b> · 체력 '+me.maxLife+
-        (me.ability?'<br />'+esc(me.ability):"")+'</p>';
+    html+='<span class="intro-box-icon role-icon" style="'+roleStyle(view.myRole)+'" aria-hidden="true"></span>';
+    html+='<b>'+ROLE_META[view.myRole].name+'</b>';
+    html+='<p>목표 · '+esc(ROLE_META[view.myRole].goal)+'</p>';
     if(view.myRole!=="sheriff")
-      html+='<p class="intro-char">내 역할은 나만 알아. 들키지 않게 행동해.</p>';
+      html+='<p class="intro-secret">나만 알아. 들키지 않게 행동해.</p>';
+  }else{
+    html+='<span class="intro-box-icon sheriff-star" aria-hidden="true">★</span><b>관전</b><p>싸움을 지켜봐</p>';
   }
-  if(sheriff)
-    html+='<p class="intro-sheriff"><span class="star">★</span> 보안관은 '+esc(sheriff.name)+
-      (sheriff.seat===view.meSeat?" (나)":"")+' — 보안관부터 시작해</p>';
-  html+='<div class="intro-count" aria-hidden="true"><span class="num" id="intro-num">'+
-    Math.ceil(view.introMsLeft/1000)+'</span><span>초 뒤에 시작해</span></div>';
-  html+='<div class="intro-bar" aria-hidden="true"><i id="intro-bar-fill"></i></div>';
+  html+='</section>';
+  html+='<section class="intro-box"><p class="intro-box-label">내 캐릭터</p>';
+  if(me&&me.characterName){
+    if(me.characterId)
+      html+='<span class="intro-box-icon" style="'+faceStyle(me.characterId)+'" aria-hidden="true"></span>';
+    html+='<b>'+esc(me.characterName)+'</b>';
+    if(me.ability) html+='<p>능력 · '+esc(me.ability)+'</p>';
+  }else{
+    html+='<span class="intro-box-icon sheriff-star" aria-hidden="true">★</span><b>관전</b><p>캐릭터 없음</p>';
+  }
+  html+='</section>';
+  html+='<section class="intro-box"><p class="intro-box-label">보안관</p>';
+  html+='<span class="intro-box-icon sheriff-star" aria-hidden="true">★</span>';
+  if(sheriff){
+    html+='<b>'+esc(sheriff.name)+(sheriff.seat===view.meSeat?" (나)":"")+'</b>';
+    html+='<p>보안관부터 시작해</p>';
+  }else{
+    html+='<b>보안관</b><p>곧 시작해</p>';
+  }
+  html+='</section></div>';
+  html+='<div class="intro-progress" aria-hidden="true"><i style="animation-duration:'+
+    Math.max(1,Math.round(view.introMsLeft))+'ms"></i></div>';
   $("intro-card").innerHTML=html;
-  $("game-intro").hidden=false;
+  var introEl=$("game-intro");
+  introEl.classList.remove("leaving");
+  introEl.hidden=false;
   playSfx("drum");
   if(introTimer) clearInterval(introTimer);
-  var total=Math.max(1,view.introMsLeft);
   introTimer=setInterval(function(){
     var left=introDeadline-Date.now();
     if(left<=0){ hideGameIntro(); return; }
-    var num=$("intro-num"), fill=$("intro-bar-fill");
-    if(num) num.textContent=String(Math.ceil(left/1000));
-    if(fill) fill.style.width=Math.max(0,Math.min(100,left/total*100))+"%";
+    if(left<=750) introEl.classList.add("leaving");
   },80);
+  var progressEl=introEl.querySelector(".intro-progress i");
+  if(progressEl){
+    progressEl.addEventListener("animationend",function(){
+      introEl.classList.add("leaving");
+      setTimeout(hideGameIntro,800);
+    });
+  }
 }
 function render(){
   if(!view) return;
+  updateConnChip();
   processLogEffects();
   var st=statusInfo();
   var bar=$("status-bar");
@@ -3477,7 +4486,7 @@ function renderLobby(){
     var everConnected=mqttClients.some(function(c){return c.everConnected;});
     var brokerN=connectedBrokerCount(), brokerTotal=RELAY_BROKERS.length;
     html+='<p class="hint" style="text-align:center;margin:8px 0 0">'+
-      (relayState==="ready"?"연결 준비 완료 (중계 "+brokerN+"/"+brokerTotal+"곳 · 연결 버전 "+NET_VERSION+") — 친구가 코드 넣으면 바로 들어와":
+      (relayState==="ready"?"연결 준비 완료 (중계 "+brokerN+"/"+brokerTotal+"곳 · 연결 버전 "+NET_VERSION+") — 친구가 들어오면 같은 와이파이 직접 연결을 시도하고, 안 되면 중계로 이어져":
        relayState==="failed"||(!everConnected&&Date.now()-roomCreatedAt>9000)?
         '<span style="color:#b3341f;font-weight:800">중계 서버에 아직 못 붙었어 ('+brokerN+"/"+brokerTotal+"곳). 이 상태에선 친구가 못 들어와. "+
         "와이파이·데이터를 바꿔보거나, 브라우저(크롬·삼성 인터넷·사파리)로 이 링크를 다시 열어줘. 계속 시도 중이야.</span>":
@@ -3486,9 +4495,13 @@ function renderLobby(){
   }
   html+='<div class="divider"><span class="label">모인 사람 '+humans.length+'명</span></div>';
   humans.forEach(function(p){
+    var transport=p.transport;
+    if(mode==="guest"&&p.seat===view.meSeat&&hostPeer) transport=hostPeer.transport;
     html+='<div class="member"><span class="dot'+(p.connected?"":" off")+'"></span>'+
       '<span>'+esc(p.name)+(p.seat===view.meSeat?" (나)":"")+'</span>'+
       (p.isHost?'<small>방장</small>':"")+
+      (!p.isHost&&p.connected&&transport?
+        '<span class="transport '+esc(transport)+'">'+transportLabel(transport)+'</span>':"")+
       (p.connected?"":'<small style="color:#b3341f">연결 끊김</small>')+'</div>';
   });
   if(aiCount>0) html+='<div class="member"><span class="dot" style="background:#5b6b7a"></span><span>AI '+aiCount+'명</span><small>모자란 자리 채움</small></div>';
@@ -3506,7 +4519,8 @@ function renderLobby(){
     html+='<p class="hint" style="text-align:center;margin:8px 0 0">혼자 시작해도 AI가 자리를 채워줘. 친구가 다 모이면 시작해.</p>';
   }else{
     html+='<p style="text-align:center;font-weight:800;margin:18px 0 4px">방장이 시작하길 기다리는 중…</p>';
-    html+='<p class="hint" style="text-align:center;margin:0">총 '+view.totalPlayers+'명 · AI 난이도 '+DIFF_LABEL[view.difficulty]+'</p>';
+    html+='<p class="hint" style="text-align:center;margin:0">총 '+view.totalPlayers+'명 · AI 난이도 '+DIFF_LABEL[view.difficulty]+
+      ' · '+(hostPeer?transportLabel(hostPeer.transport):"중계 연결")+' · 연결 버전 '+NET_VERSION+'</p>';
   }
   html+='</div>';
   $("lobby").innerHTML=html;
