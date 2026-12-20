@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const features = Array.from(navMenu?.querySelectorAll('.nav-btn') || [], button => {
       const icon = button.querySelector('.icon-box')?.textContent.trim() || '';
       const title = button.querySelector('.main-label')?.textContent.trim() || '';
-      const subtitle = button.dataset.module === 'speech' ? '말하기 연습과 타이머' : '웨딩홀 견적 비교 및 보관';
+      const subtitle = button.dataset.module === 'speech' ? '말하기 연습과 타이머' : button.dataset.module === 'bang' ? '친구와 실시간 카드게임' : '웨딩홀 견적 비교 및 보관';
       return `<button class="home-feature" type="button" data-module="${button.dataset.module}"><span class="home-feature-icon">${icon}</span><span><strong>${title}</strong><small>${subtitle}</small></span><span class="home-feature-arrow" aria-hidden="true">→</span></button>`;
     }).join('');
     workspace.innerHTML = `
