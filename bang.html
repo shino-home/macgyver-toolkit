@@ -1368,6 +1368,189 @@ html.forced-landscape #home .title-img{width:min(24dvh,148px)}
 html.forced-landscape .seat{width:84px}
 html.forced-landscape .seat .face{width:27px;height:27px}
 
+/* ===== 모바일 가로: 상태창 왼쪽 · 테이블 가운데 · 카드창 오른쪽 =====
+   아래쪽 한 줄이던 내 영역을 양옆 세로 칸으로 갈라, 가운데 테이블이
+   세로로 길게 넓어지게 한다. 상태창에는 역할·캐릭터·체력·장비,
+   카드창에는 손패(2열)와 액션 버튼이 들어간다.
+   적용 범위는 폰 가로(터치 + 낮은 높이)뿐이다. PC와 폴드 펼친 화면은
+   이 블록 밖이라 기존 배치가 그대로고, 나중에 따로 손볼 수 있다.
+   평소 화면에서는 두 칸이 display:contents라 기존 배치가 유지된다. */
+.my-status,.my-handbox{display:contents}
+@media (orientation:landscape) and (max-height:560px) and (pointer:coarse){
+  :root{--status-w:clamp(126px,17vw,150px);--hand-w:clamp(142px,19vw,166px)}
+  #room{display:grid;height:100dvh;overflow:hidden;column-gap:4px;row-gap:3px;
+    padding:0 4px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    grid-template-columns:var(--status-w) minmax(0,1fr) var(--hand-w);
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"top top top" "notice notice notice"
+      "status table hand" "status desc hand"}
+  .topbar{grid-area:top}
+  .notice-row{grid-area:notice;margin:0}
+  #lobby{grid-column:1/-1;grid-row:3/-1;min-height:0}
+  #table-wrap{grid-area:table;margin:0;min-height:0;min-width:0}
+  .desc-zone{grid-area:desc;margin:0 2px 6px}
+  .my-area{display:contents}
+  .my-area>p{grid-column:1/-1;grid-row:3;align-self:center;text-align:center}
+  .my-status{grid-area:status;display:flex;flex-direction:column;gap:5px;
+    min-height:0;min-width:0;margin-bottom:6px;padding:8px;border-radius:14px;
+    overflow-y:auto}
+  .my-handbox{grid-area:hand;display:flex;flex-direction:column;gap:6px;
+    min-height:0;min-width:0;margin-bottom:6px;padding:7px;border-radius:14px;
+    overflow:hidden}
+  .my-area.my-turn .my-status,.my-area.my-turn .my-handbox{border-color:#e8a812;
+    box-shadow:0 0 0 3px rgba(232,168,18,.75),0 10px 28px rgba(90,55,20,.35)}
+  .my-area.respond-turn .my-status,.my-area.respond-turn .my-handbox{border-color:#c22e16;
+    box-shadow:0 0 0 3px rgba(194,46,22,.7),0 10px 28px rgba(90,55,20,.35)}
+  /* 왼쪽 상태창 */
+  .my-head{display:flex;flex-direction:column;align-items:stretch;gap:4px;height:auto}
+  .my-head .face-wrap{display:flex;justify-content:center}
+  .my-head .face{width:46px;height:46px}
+  .my-head .who{font-size:15px;text-align:center;white-space:normal}
+  .my-head .who small{display:block;font-size:11.5px;margin-left:0}
+  .my-role{justify-content:center;font-size:13px}
+  .my-role .role-badge{width:20px;height:20px}
+  .life-bar{justify-content:center;flex-wrap:wrap;gap:4px}
+  .life-segs i{width:15px;height:10px}
+  .life-bar b{font-size:11.5px}
+  .my-side{text-align:center}
+  .my-side .weapon{font-size:11.5px;white-space:normal;line-height:1.3}
+  .my-equip{display:flex;justify-content:center;gap:3px;margin-top:3px}
+  .my-equip .equip-chip{font-size:10px;padding:1px 6px 1px 3px;min-height:22px;max-width:100%}
+  .my-equip .equip-chip .wc{width:14px;height:14px}
+  .my-ability{display:-webkit-box;-webkit-line-clamp:4;font-size:11.5px;line-height:1.35}
+  /* 오른쪽 카드창: 손패 2열, 카드가 많으면 칸 안에서만 스크롤 */
+  .hand{flex:1;min-height:0;height:auto;display:grid;grid-template-columns:1fr 1fr;
+    grid-auto-rows:minmax(50px,1fr);align-content:stretch;gap:5px;
+    overflow-y:auto;padding:2px;margin:0}
+  .hand .hint{grid-column:1/-1;align-self:center;text-align:center}
+  #hand .hcard{width:auto;max-width:none;height:auto;padding:4px 3px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #hand .hcard .icon.wc{width:30px;height:30px;margin:0}
+  #hand .hcard .cname{font-size:12.5px;margin-top:2px}
+  #hand.dense .hcard .icon.wc{width:25px;height:25px;margin:0}
+  #hand.dense .hcard .cname{font-size:11px}
+  #hand .hcard.selected{transform:none;border-color:#c22e16;
+    box-shadow:0 0 0 3px rgba(194,46,22,.6),0 6px 12px rgba(60,35,10,.4)}
+  #hand .card-help{width:20px;height:20px;min-height:20px;font-size:12px;top:3px;right:3px}
+  #hand .hcard .suit{font-size:10.5px;top:3px;left:5px}
+  .my-handbox .action-row{flex-direction:column;align-items:stretch;justify-content:center;
+    gap:5px;height:auto;min-height:0;margin:0;text-align:center}
+  .my-handbox .action-row .btn-primary,.my-handbox .action-row .btn-secondary{
+    padding:8px 6px;font-size:14px}
+  .my-handbox .action-row span{font-size:13px}
+  .my-handbox .hand-hint{font-size:11px;line-height:1.4}
+  /* 이벤트·채팅은 가운데 테이블 위로만 띄워 양옆 칸을 가리지 않는다 */
+  .event-float{left:calc(var(--status-w) + (100vw - var(--status-w) - var(--hand-w))/2);
+    bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(540px,calc(100vw - var(--status-w) - var(--hand-w) - 24px));
+    max-height:calc(100dvh - 140px)}
+  .event-float.wide{width:min(720px,calc(100vw - var(--status-w) - var(--hand-w) - 24px))}
+  #event-reopen{left:calc(var(--status-w) + (100vw - var(--status-w) - var(--hand-w))/2);
+    bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #chat-panel{right:calc(var(--hand-w) + 8px);
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    height:min(320px,calc(100dvh - 90px))}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:720px) and (pointer:coarse){
+  .seat{width:78px}
+  .seat .face{width:25px;height:25px}
+  .equip-rail{max-width:58px}
+}
+@media (orientation:landscape) and (max-height:430px) and (pointer:coarse){
+  .my-status{padding:6px;gap:3px}
+  .my-head .face{width:38px;height:38px}
+  .my-ability{-webkit-line-clamp:3}
+  .hand{grid-auto-rows:minmax(46px,1fr)}
+  .my-handbox .action-row .btn-primary,.my-handbox .action-row .btn-secondary{
+    padding:6px;font-size:13.5px}
+}
+
+/* 강제 가로 모드 복제본: 위 폰 가로 블록과 같은 배치를 쓴다.
+   로컬 너비·높이가 뷰포트와 반대라 dvh/dvw를 바꿔 쓴다.
+   폰 가로 블록을 고칠 때는 이 복제본도 같이 고쳐야 한다. */
+html.forced-landscape{--status-w:clamp(126px,17dvh,150px);--hand-w:clamp(142px,19dvh,166px)}
+html.forced-landscape #room{display:grid;height:100dvw;overflow:hidden;column-gap:4px;row-gap:3px;
+  padding:0 4px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  grid-template-columns:var(--status-w) minmax(0,1fr) var(--hand-w);
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+  grid-template-areas:"top top top" "notice notice notice"
+    "status table hand" "status desc hand"}
+html.forced-landscape .topbar{grid-area:top}
+html.forced-landscape .notice-row{grid-area:notice;margin:0}
+html.forced-landscape #lobby{grid-column:1/-1;grid-row:3/-1;min-height:0}
+html.forced-landscape #table-wrap{grid-area:table;margin:0;min-height:0;min-width:0}
+html.forced-landscape .desc-zone{grid-area:desc;margin:0 2px 6px}
+html.forced-landscape .my-area{display:contents}
+html.forced-landscape .my-area>p{grid-column:1/-1;grid-row:3;align-self:center;text-align:center}
+html.forced-landscape .my-status{grid-area:status;display:flex;flex-direction:column;gap:5px;
+  min-height:0;min-width:0;margin-bottom:6px;padding:8px;border-radius:14px;overflow-y:auto}
+html.forced-landscape .my-handbox{grid-area:hand;display:flex;flex-direction:column;gap:6px;
+  min-height:0;min-width:0;margin-bottom:6px;padding:7px;border-radius:14px;overflow:hidden}
+html.forced-landscape .my-area.my-turn .my-status,
+html.forced-landscape .my-area.my-turn .my-handbox{border-color:#e8a812;
+  box-shadow:0 0 0 3px rgba(232,168,18,.75),0 10px 28px rgba(90,55,20,.35)}
+html.forced-landscape .my-area.respond-turn .my-status,
+html.forced-landscape .my-area.respond-turn .my-handbox{border-color:#c22e16;
+  box-shadow:0 0 0 3px rgba(194,46,22,.7),0 10px 28px rgba(90,55,20,.35)}
+html.forced-landscape .my-head{display:flex;flex-direction:column;align-items:stretch;gap:4px;height:auto}
+html.forced-landscape .my-head .face-wrap{display:flex;justify-content:center}
+html.forced-landscape .my-head .face{width:46px;height:46px}
+html.forced-landscape .my-head .who{font-size:15px;text-align:center;white-space:normal}
+html.forced-landscape .my-head .who small{display:block;font-size:11.5px;margin-left:0}
+html.forced-landscape .my-role{justify-content:center;font-size:13px}
+html.forced-landscape .my-role .role-badge{width:20px;height:20px}
+html.forced-landscape .life-bar{justify-content:center;flex-wrap:wrap;gap:4px}
+html.forced-landscape .life-segs i{width:15px;height:10px}
+html.forced-landscape .life-bar b{font-size:11.5px}
+html.forced-landscape .my-side{text-align:center}
+html.forced-landscape .my-side .weapon{font-size:11.5px;white-space:normal;line-height:1.3}
+html.forced-landscape .my-equip{display:flex;justify-content:center;gap:3px;margin-top:3px}
+html.forced-landscape .my-equip .equip-chip{font-size:10px;padding:1px 6px 1px 3px;min-height:22px;max-width:100%}
+html.forced-landscape .my-equip .equip-chip .wc{width:14px;height:14px}
+html.forced-landscape .my-ability{display:-webkit-box;-webkit-line-clamp:4;font-size:11.5px;line-height:1.35}
+html.forced-landscape .hand{flex:1;min-height:0;height:auto;display:grid;grid-template-columns:1fr 1fr;
+  grid-auto-rows:minmax(50px,1fr);align-content:stretch;gap:5px;overflow-y:auto;padding:2px;margin:0}
+html.forced-landscape .hand .hint{grid-column:1/-1;align-self:center;text-align:center}
+html.forced-landscape #hand .hcard{width:auto;max-width:none;height:auto;padding:4px 3px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+html.forced-landscape #hand .hcard .icon.wc{width:30px;height:30px;margin:0}
+html.forced-landscape #hand .hcard .cname{font-size:12.5px;margin-top:2px}
+html.forced-landscape #hand.dense .hcard .icon.wc{width:25px;height:25px;margin:0}
+html.forced-landscape #hand.dense .hcard .cname{font-size:11px}
+html.forced-landscape #hand .hcard.selected{transform:none;border-color:#c22e16;
+  box-shadow:0 0 0 3px rgba(194,46,22,.6),0 6px 12px rgba(60,35,10,.4)}
+html.forced-landscape #hand .card-help{width:20px;height:20px;min-height:20px;font-size:12px;top:3px;right:3px}
+html.forced-landscape #hand .hcard .suit{font-size:10.5px;top:3px;left:5px}
+html.forced-landscape .my-handbox .action-row{flex-direction:column;align-items:stretch;
+  justify-content:center;gap:5px;height:auto;min-height:0;margin:0;text-align:center}
+html.forced-landscape .my-handbox .action-row .btn-primary,
+html.forced-landscape .my-handbox .action-row .btn-secondary{padding:8px 6px;font-size:14px}
+html.forced-landscape .my-handbox .action-row span{font-size:13px}
+html.forced-landscape .my-handbox .hand-hint{font-size:11px;line-height:1.4}
+html.forced-landscape .event-float{
+  left:calc(var(--status-w) + (100dvh - var(--status-w) - var(--hand-w))/2);
+  bottom:52px;width:min(540px,calc(100dvh - var(--status-w) - var(--hand-w) - 24px));
+  max-height:calc(100dvw - 140px)}
+html.forced-landscape .event-float.wide{
+  width:min(720px,calc(100dvh - var(--status-w) - var(--hand-w) - 24px))}
+html.forced-landscape #event-reopen{
+  left:calc(var(--status-w) + (100dvh - var(--status-w) - var(--hand-w))/2);bottom:52px}
+html.forced-landscape #chat-panel{right:calc(var(--hand-w) + 8px);bottom:8px;
+  height:min(320px,calc(100dvw - 90px))}
+@media (max-height:720px){
+  html.forced-landscape .seat{width:78px}
+  html.forced-landscape .seat .face{width:25px;height:25px}
+  html.forced-landscape .equip-rail{max-width:58px}
+}
+@media (max-width:430px){
+  html.forced-landscape .my-status{padding:6px;gap:3px}
+  html.forced-landscape .my-head .face{width:38px;height:38px}
+  html.forced-landscape .my-ability{-webkit-line-clamp:3}
+  html.forced-landscape .hand{grid-auto-rows:minmax(46px,1fr)}
+  html.forced-landscape .my-handbox .action-row .btn-primary,
+  html.forced-landscape .my-handbox .action-row .btn-secondary{padding:6px;font-size:13.5px}
+}
+
 </style>
 </head>
 <body>
@@ -1474,7 +1657,7 @@ html.forced-landscape .seat .face{width:27px;height:27px}
     <div class="center-piles" id="center-piles"></div>
   </div>
   <div id="event-line" class="desc-zone" role="status" hidden></div>
-  <section id="my-area" class="paper my-area" hidden aria-label="내 손패"></section>
+  <section id="my-area" class="paper my-area" hidden aria-label="내 상태와 손패"></section>
 </div>
 
 <div id="event-float" class="event-float" role="alertdialog" aria-label="이벤트" aria-live="polite" hidden></div>
@@ -5010,6 +5193,10 @@ function renderMyArea(){
     $("my-area").innerHTML=html; $("event-float").hidden=true; $("event-reopen").hidden=true; return;
   }
   var weapon=me.inPlay.filter(function(c){return isWeapon(c.kind);})[0];
+  /* 상태창(역할·캐릭터·체력·장비)과 카드창(손패·액션)을 따로 감싼다.
+     평소 화면에서는 display:contents라 기존 배치가 그대로고,
+     모바일 가로에서만 왼쪽 상태 칸 / 오른쪽 카드 칸으로 갈라진다. */
+  html+='<div class="my-status paper">';
   html+='<div class="my-head"><div class="face-wrap">';
   if(me.characterId) html+='<span class="face" style="'+faceStyle(me.characterId)+'"></span>';
   html+='</div><div class="my-info">';
@@ -5036,6 +5223,7 @@ function renderMyArea(){
   }
   html+='</div></div>';
   if(me.ability) html+='<div class="my-ability">'+esc(me.characterName||"")+' — '+esc(me.ability)+'</div>';
+  html+='</div>';
 
   var pd=view.pending;
   var iRespond=pd&&pd.responder===view.meSeat;
@@ -5090,6 +5278,7 @@ function renderMyArea(){
   if(selectedCard!==null&&!playableIds[selectedCard]) selectedCard=null;
   var peek=peekCard!==null?view.myHand.filter(function(c){return c.id===peekCard;})[0]:null;
   if(peekCard!==null&&!peek) peekCard=null;
+  html+='<div class="my-handbox paper">';
   html+='<div class="hand'+(view.myHand.length>5?" dense":"")+'" id="hand">';
   if(view.myHand.length===0) html+='<p class="hint" style="align-self:center">손패 없음</p>';
   view.myHand.forEach(function(card){
@@ -5138,6 +5327,7 @@ function renderMyArea(){
   html+='<div class="action-row">'+(actionHtml||
     '<span class="hand-hint">'+(isMobileHand()?"카드를 누르면 설명이 위에 떠":"카드 오른쪽 위 ? 누르면 설명")+
     ' · 자리 누르면 정보와 의심 메모</span>')+'</div>';
+  html+='</div>';
   $("my-area").innerHTML=html;
   var floatEl=$("event-float");
   if(floatParts.length){
