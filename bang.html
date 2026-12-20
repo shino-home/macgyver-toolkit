@@ -1010,6 +1010,11 @@ button.equip-chip:hover{filter:brightness(1.06)}
 #rotate-overlay .rotate-sub{font-size:13.5px;color:#d9bd85}
 #rotate-start-btn{font-size:20px;padding:16px 30px;border-radius:16px;min-height:60px;margin-top:4px}
 #rotate-start-btn:disabled{opacity:.65}
+/* 세로 탈출 버튼: 가로 회전이 어떤 이유로든 안 돼도 게임은 켜지게 */
+#rotate-escape-btn{background:transparent;color:#d9bd85;border:1.5px solid rgba(217,189,133,.55);
+  border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:800;min-height:38px;margin-top:2px}
+#rotate-escape-btn:active{background:rgba(255,233,184,.16);color:#ffe9b8}
+html.portrait-escape #rotate-overlay{display:none!important}
 /* 강제 회전 모드에서만 보이는 방향 전환/끄기 알약 (게임과 같이 돌아간다) */
 #forced-controls{position:fixed;top:48px;right:6px;z-index:65;display:flex;gap:5px}
 #forced-controls[hidden]{display:none}
@@ -1430,7 +1435,7 @@ html.forced-landscape .seat .face{width:27px;height:27px}
       <li>방장이 나가거나 새로고침하면 그 판은 끝나. 중간 저장은 안 돼.</li>
       <li>친구 연결이 끊기면 방장이 상단의 <b>초대</b> 버튼으로 새 QR을 만들어주고, 친구가 같은 이름으로 다시 들어오면 자리로 돌아올 수 있어.</li>
       <li>카카오톡 안에서 열면 카메라·연결이 막힐 수 있어. 브라우저로 열어줘. 연결 버전 숫자가 서로 다르면 둘 다 새로고침해줘.</li>
-      <li>폰은 가로로 들고 해줘. 세로로 들면 안내가 뜨는데, 자동회전이 꺼져 있으면 안내 화면의 <b>가로 화면으로 시작</b> 버튼을 눌러줘.</li>
+      <li>폰은 가로로 들고 해줘. 세로로 들면 안내가 뜨는데, 자동회전이 꺼져 있으면 안내 화면의 <b>가로 화면으로 시작</b> 버튼을 누르면 바로 가로로 돌아가. 그래도 안 되면 <b>세로로 그냥 시작</b>을 눌러줘.</li>
     </ul>
   </details>
 
@@ -1516,8 +1521,44 @@ html.forced-landscape .seat .face{width:27px;height:27px}
   <h2>폰을 가로로 돌려줘</h2>
   <p>이 게임은 가로 화면 전용이야.<br />가로로 돌리면 바로 이어서 할 수 있어.</p>
   <button id="rotate-start-btn" type="button" class="btn-primary">가로 화면으로 시작</button>
-  <p class="rotate-sub">자동회전이 꺼져 있어도 돼.<br />누르면 가로로 고정하거나, 화면을 돌려서 가로로 보여줄게.</p>
+  <p class="rotate-sub">자동회전이 꺼져 있어도 돼.<br />누르면 바로 화면을 돌려서 가로로 보여줄게.</p>
+  <button id="rotate-escape-btn" type="button">세로로 그냥 시작</button>
 </div>
+<script>
+/* 가로 안내 버튼은 본 스크립트보다 먼저 연결한다.
+   본 스크립트가 늦게 뜨거나 중간에 멈춰도, 이 버튼들만으로
+   가로 회전·세로 시작이 돼서 게임이 막히는 상태가 없게 한다.
+   본 스크립트가 뜨면 같은 버튼에 정식 동작을 다시 연결한다. */
+(function(){
+  var root=document.documentElement;
+  function byId(id){ return document.getElementById(id); }
+  var start=byId("rotate-start-btn"), escape=byId("rotate-escape-btn");
+  var flip=byId("forced-flip-btn"), off=byId("forced-off-btn");
+  function showForced(on){
+    var c=byId("forced-controls"); if(c) c.hidden=!on;
+  }
+  if(start) start.onclick=function(){
+    root.classList.remove("portrait-escape");
+    root.classList.add("forced-landscape");
+    if(!root.classList.contains("forced-ccw")) root.classList.add("forced-cw");
+    var ov=byId("rotate-overlay"); if(ov) ov.classList.remove("show");
+    showForced(true);
+  };
+  function goPortrait(){
+    root.classList.remove("forced-landscape","forced-cw","forced-ccw");
+    root.classList.add("portrait-escape");
+    var ov=byId("rotate-overlay"); if(ov) ov.classList.remove("show");
+    showForced(false);
+  }
+  if(escape) escape.onclick=goPortrait;
+  if(off) off.onclick=goPortrait;
+  if(flip) flip.onclick=function(){
+    var cw=root.classList.contains("forced-cw");
+    root.classList.toggle("forced-cw",!cw);
+    root.classList.toggle("forced-ccw",cw);
+  };
+})();
+</script>
 
 <!-- QR 생성: qrcode-generator 1.4.4 (Kazuhiko Arase, MIT License)
      QR 인식: jsQR 1.4.0 (Apache License 2.0)
@@ -5432,10 +5473,13 @@ function showFinished(){
 
 /* ===== 가로 화면 안내 · 강제 가로 모드 =====
    세로 폰에서는 안내를 띄운다. 폰을 가로로 돌리면 resize/orientationchange
-   에서 바로 안내를 숨긴다. 자동회전이 꺼져 있으면 안내의 버튼으로
-   전체화면+가로 고정을 시도하고, 그게 안 되는 브라우저(아이폰 사파리,
-   앱 안 웹뷰 등)에서는 게임 화면 자체를 90도 돌려 가로로 보여준다. */
-var forcedLandscape=false, forcedDir=1;
+   에서 바로 안내를 숨긴다.
+   "가로 화면으로 시작"을 누르면 전체화면·방향 고정을 기다리지 않고
+   게임 화면 자체를 즉시 90도 돌려 가로 배치로 켠다. 전체화면·방향 고정은
+   그다음에 선택적으로만 시도하고, 실패하거나 멈춰도 게임은 이미 켜져 있다.
+   그래도 안 되면 "세로로 그냥 시작" 탈출 버튼으로 세로로라도 켠다.
+   어떤 경우에도 안내 화면에 갇혀 게임이 안 켜지는 상태는 없다. */
+var forcedLandscape=false, forcedDir=1, portraitEscape=false;
 function isCoarsePointer(){
   return !!((window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)||
     ("ontouchstart" in window));
@@ -5451,12 +5495,17 @@ function updateRotateOverlay(){
     setForcedLandscape(false);
     return;
   }
-  $("rotate-overlay").classList.toggle("show",!forcedLandscape&&isPortraitPhone());
+  $("rotate-overlay").classList.toggle("show",
+    !forcedLandscape&&!portraitEscape&&isPortraitPhone());
 }
 function setForcedLandscape(on,dir){
   forcedLandscape=!!on;
   if(dir) forcedDir=dir;
   var root=document.documentElement;
+  if(forcedLandscape){
+    portraitEscape=false;
+    root.classList.remove("portrait-escape");
+  }
   root.classList.toggle("forced-landscape",forcedLandscape);
   root.classList.toggle("forced-cw",forcedLandscape&&forcedDir>0);
   root.classList.toggle("forced-ccw",forcedLandscape&&forcedDir<0);
@@ -5470,40 +5519,58 @@ function waitMs(ms){ return new Promise(function(res){ setTimeout(res,ms); }); }
 function withTimeout(promise,ms){
   return Promise.race([promise,waitMs(ms).then(function(){ throw new Error("timeout"); })]);
 }
-async function startLandscapeMode(){
-  var btn=$("rotate-start-btn");
-  btn.disabled=true;
-  btn.textContent="가로로 돌리는 중…";
+/* 전체화면·방향 고정은 선택 사항이다. 게임이 이미 가로로 켜진 뒤에
+   뒤에서만 시도하고, 성공해서 진짜 가로가 되면 updateRotateOverlay가
+   돌려둔 화면을 풀어 진짜 가로로 이어간다. 실패·무응답이어도 무시한다. */
+function tryNativeLandscape(){
   try{
     var el=document.documentElement;
     var req=el.requestFullscreen||el.webkitRequestFullscreen;
-    if(req){
-      try{ await withTimeout(Promise.resolve(req.call(el)),1500); }
-      catch(e){ /* 전체화면이 막힌 웹뷰 등: 아래 강제 회전으로 넘어간다 */ }
-    }
-    if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock){
-      try{ await withTimeout(screen.orientation.lock("landscape"),1500); }
-      catch(e){ /* 방향 고정이 안 되면 강제 회전으로 넘어간다 */ }
-      await waitMs(350); /* 고정이 먹히면 뷰포트가 가로로 바뀌는 시간을 준다 */
-    }
-  }finally{
-    btn.disabled=false;
-    btn.textContent="가로 화면으로 시작";
-  }
+    var p=req?req.call(el):null;
+    Promise.resolve(p).then(function(){
+      if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock){
+        return withTimeout(screen.orientation.lock("landscape"),1500)
+          .catch(function(){ /* 방향 고정이 안 돼도 돌려둔 가로 화면으로 계속한다 */ });
+      }
+    }).then(function(){
+      updateRotateOverlay();
+    }).catch(function(){ /* 전체화면이 막힌 앱 안 웹뷰 등: 그대로 진행한다 */ });
+  }catch(e){ /* 동기 오류가 나도 게임은 이미 켜져 있다 */ }
+}
+function startLandscapeMode(){
+  /* 1) 기다리지 않고 즉시 게임 화면 자체를 90도 돌려 가로로 켠다 */
   if(window.innerWidth>window.innerHeight){
-    updateRotateOverlay(); /* 진짜 가로가 됐으니 안내만 숨긴다 */
+    portraitEscape=false;
+    document.documentElement.classList.remove("portrait-escape");
+    updateRotateOverlay(); /* 이미 진짜 가로면 안내만 숨긴다 */
     return;
   }
   setForcedLandscape(true,1);
+  /* 2) 전체화면·방향 고정은 그다음에 선택적으로만 시도한다 */
+  tryNativeLandscape();
+}
+/* 탈출 버튼: 가로 회전이 어떤 이유로든 안 되면 세로로라도 바로 켠다.
+   한 번 누르면 이번 접속 동안 안내가 다시 게임을 막지 않는다. */
+function startPortraitMode(){
+  portraitEscape=true;
+  document.documentElement.classList.add("portrait-escape");
+  if(forcedLandscape) setForcedLandscape(false);
+  else updateRotateOverlay();
+  try{
+    if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock();
+  }catch(e){}
+  if(document.fullscreenElement&&document.exitFullscreen){
+    try{
+      var p=document.exitFullscreen();
+      if(p&&p.catch) p.catch(function(){});
+    }catch(e){}
+  }
 }
 $("rotate-start-btn").onclick=startLandscapeMode;
+$("rotate-escape-btn").onclick=startPortraitMode;
 $("forced-flip-btn").onclick=function(){ setForcedLandscape(true,-forcedDir); };
-$("forced-off-btn").onclick=function(){
-  setForcedLandscape(false);
-  if(document.fullscreenElement&&document.exitFullscreen){
-    try{ document.exitFullscreen(); }catch(e){}
-  }
-};
+/* 가로 고정 끄기(✕)도 안내로 돌아가지 않고 세로로 바로 이어진다 */
+$("forced-off-btn").onclick=startPortraitMode;
 /* 가로로 돌리는 즉시 안내가 사라지게 여러 신호를 다 듣는다 */
 ["resize","orientationchange"].forEach(function(ev){
   window.addEventListener(ev,function(){
@@ -5525,6 +5592,16 @@ setInterval(function(){
   if(forcedLandscape||$("rotate-overlay").classList.contains("show"))
     updateRotateOverlay();
 },600);
+/* 본 스크립트가 뜨기 전에 안내 버튼이 먼저 눌렸으면 그 상태를 이어받는다 */
+(function(){
+  var root=document.documentElement;
+  if(root.classList.contains("portrait-escape")) portraitEscape=true;
+  if(root.classList.contains("forced-landscape")){
+    forcedLandscape=true;
+    forcedDir=root.classList.contains("forced-ccw")?-1:1;
+    $("forced-controls").hidden=false;
+  }
+})();
 updateRotateOverlay();
 
 /* ===== 카드 날리기 / 총격 모션 =====
