@@ -2791,6 +2791,7 @@ html.forced-landscape .room-code-big{font-size:40px}
 })();
 </script>
 
+<script src="js/bang-ai.js"></script>
 <script>
 "use strict";
 // game.ts
@@ -3675,8 +3676,8 @@ function sidHeal(state, seat, cardIds) {
   if (cardIds.length !== 2)
     return "카드 2장을 골라주세요.";
   const cards = cardIds.map((id) => p.hand.find((c) => c.id === id));
-  if (cards.some((c) => !c))
-    return "없는 카드입니다.";
+  if (cards.some((c) => !c) || new Set(cardIds).size !== cardIds.length)
+    return "없는 카드이거나 중복 선택한 카드입니다.";
   p.hand = p.hand.filter((c) => !cardIds.includes(c.id));
   state.discard.push(...cards);
   p.life += 1;
@@ -7991,5 +7992,6 @@ window.addEventListener("pageshow",function(e){
 });
 
 </script>
+<script src="js/bang-ai-adapter.js"></script>
 </body>
 </html>
