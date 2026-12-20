@@ -844,6 +844,20 @@ button.equip-chip:hover{filter:brightness(1.06)}
   .card-desc-bar{font-size:13px;padding:5px 12px 5px 9px}
 }
 @media (prefers-reduced-motion:reduce){.card-desc-bar.fresh{animation:none}}
+
+/* ===== 모바일 테이블: 자리들을 가장자리로 벌려 가운데(덱·버린 카드) 시야 확보 =====
+   자리 좌표 타원도 seatPos()에서 모바일일 때 더 넓고 높게 잡는다. */
+@media (max-width:700px){
+  .table-wrap{margin:2px 2px 0}
+  .table-oval{width:99%;height:95%}
+  .seat{width:84px}
+  .seat .face{width:34px;height:34px}
+  .seat .seat-card{padding:4px 3px 5px}
+}
+@media (max-width:430px){
+  .seat{width:82px}
+  .seat .face{width:32px;height:32px}
+}
 </style>
 </head>
 <body>
@@ -3143,13 +3157,32 @@ function lifeHtml(life,maxLife){
   return s;
 }
 function cardName(kind){ return CARD_DEFS[kind]?CARD_DEFS[kind].name:kind; }
+function seatLayoutMobile(){
+  return !!(window.matchMedia&&window.matchMedia("(max-width:700px)").matches);
+}
 function seatPos(seat){
   var n=Math.max(1,view.players.length);
   var anchor=view.meSeat>=0?view.meSeat:0;
   var rel=(seat-anchor+n)%n;
   var angle=Math.PI/2+(rel*2*Math.PI)/n;
-  return {x:50+37*Math.cos(angle),y:50+26*Math.sin(angle)};
+  var rx=37,ry=26,cy=50;
+  if(seatLayoutMobile()){
+    /* 모바일은 자리 타원을 화면 가장자리까지 벌려 가운데 덱·버린 카드가 가려지지 않게.
+       인원이 많으면 옆·위 자리가 화면 밖으로 나가지 않게 반지름을 조금 줄인다. */
+    rx=n>=7?38:40;
+    ry=n>=6?33:36;
+    cy=49;
+  }
+  return {x:50+rx*Math.cos(angle),y:cy+ry*Math.sin(angle)};
 }
+/* 화면을 돌리거나 크기가 바뀌어 모바일/데스크톱 경계를 넘으면 자리만 다시 배치 */
+var seatLayoutWasMobile=seatLayoutMobile();
+window.addEventListener("resize",function(){
+  var mobile=seatLayoutMobile();
+  if(mobile===seatLayoutWasMobile) return;
+  seatLayoutWasMobile=mobile;
+  if(view&&view.status!=="lobby") renderTable();
+});
 function nameOf(seat){
   var p=view.players.filter(function(q){return q.seat===seat;})[0];
   return p?p.name:"";
