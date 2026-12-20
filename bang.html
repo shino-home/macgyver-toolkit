@@ -251,6 +251,122 @@ code.roomcode{font-size:1.15em;font-weight:900;letter-spacing:.18em;background:#
 .seat.hit .seat-card{animation:seathit .4s}
 @keyframes seathit{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-1.5deg)}55%{transform:translateX(5px) rotate(1.5deg)}80%{transform:translateX(-3px)}}
 @media (prefers-reduced-motion:reduce){#fx-layer{display:none}.seat.hit .seat-card{animation:none}}
+
+/* ===== 가독성 · 화면 크기별 조정 (폰/태블릿/컴퓨터) ===== */
+.seat{width:118px}
+.seat .face{width:52px;height:52px}
+.seat .sname{font-size:15px}
+.seat .schar{font-size:12.5px;display:block}
+.seat .life{font-size:14px}
+.seat .meta{font-size:11.5px;word-break:keep-all;line-height:1.45;white-space:nowrap}
+.seat .meta.role-line{font-weight:900;color:#8c2412}
+.seat .equip span{font-size:11px;padding:1px 6px}
+.pile{width:64px}
+.pile img{width:64px;height:92px}
+.discard-card{width:64px;height:92px}
+.discard-card .dc-icon{font-size:28px}
+.discard-card .dc-name{font-size:13px;word-break:keep-all;line-height:1.25}
+.pile .pile-label{font-size:12.5px;white-space:nowrap;padding:2px 9px}
+.center-piles{gap:18px}
+.hand{flex-wrap:wrap;gap:8px;min-height:0}
+.hcard{width:88px;max-width:88px;height:126px;flex:0 0 auto;margin:0;padding:8px 5px}
+.hcard .icon{font-size:32px;margin-top:8px}
+.hcard .cname{font-size:16px;word-break:keep-all}
+.hcard .cdesc{font-size:12px;line-height:1.35;word-break:keep-all;margin-top:4px;display:block}
+.hcard .suit{font-size:13px}
+.hcard.selected{transform:translateY(-10px)}
+.store-cards .hcard{flex:0 0 auto;margin:0}
+.my-head .who{font-size:17px;flex:1;min-width:200px}
+.my-head .who small{font-size:13.5px;line-height:1.45;margin-top:2px;word-break:keep-all}
+.my-head .face{width:54px;height:54px}
+.prompt-box{font-size:16px;line-height:1.5;padding:12px 14px;word-break:keep-all}
+.status-bar{font-size:16px;padding:10px 16px;word-break:keep-all}
+.event-line{font-size:14px}
+.hint{font-size:13.5px}
+@media (min-width:1024px){
+  .seat{width:134px}
+  .seat .face{width:62px;height:62px}
+  .seat .sname{font-size:17px}
+  .seat .schar{font-size:14px}
+  .seat .life{font-size:16px}
+  .seat .meta{font-size:13px}
+  .seat .equip span{font-size:12px}
+  .pile,.pile img,.discard-card{width:78px}
+  .pile img,.discard-card{height:110px}
+  .discard-card .dc-icon{font-size:34px}
+  .discard-card .dc-name{font-size:15px}
+  .pile .pile-label{font-size:14px}
+  .hcard{width:100px;max-width:100px;height:144px}
+  .hcard .icon{font-size:38px}
+  .hcard .cname{font-size:18px}
+  .hcard .cdesc{font-size:13.5px}
+  .my-head .who{font-size:19px}
+  .my-head .who small{font-size:15px}
+  .my-head .face{width:62px;height:62px}
+  .prompt-box{font-size:18px}
+  .status-bar{font-size:18px;max-width:1120px;margin-left:auto;margin-right:auto;width:calc(100% - 20px)}
+  .event-line{font-size:15.5px}
+  .topbar{max-width:1120px;margin:0 auto;width:100%}
+  .my-area{max-width:1120px;margin-left:auto;margin-right:auto;width:calc(100% - 16px)}
+  .table-oval{width:min(92%,920px)}
+  .btn-ghost{font-size:14.5px;padding:8px 15px}
+  .topbar .code-chip{font-size:14.5px;padding:8px 14px}
+}
+@media (max-width:700px){
+  .seat{width:94px}
+  .seat .face{width:42px;height:42px}
+  .seat .sname{font-size:13.5px}
+  .seat .schar{font-size:11.5px}
+  .seat .life{font-size:13px}
+  .seat .meta{font-size:11px}
+  .pile,.pile img,.discard-card{width:52px}
+  .pile img,.discard-card{height:74px}
+  .discard-card .dc-icon{font-size:23px}
+  .discard-card .dc-name{font-size:11.5px}
+  .pile .pile-label{font-size:11.5px}
+  .hcard{width:76px;max-width:76px;height:114px}
+  .hcard .icon{font-size:28px;margin-top:6px}
+  .hcard .cname{font-size:14.5px}
+  .hcard .cdesc{font-size:11.5px}
+  .my-head .who{font-size:15.5px;min-width:160px}
+  .my-head .who small{font-size:12.5px}
+  .my-head .face{width:46px;height:46px}
+  .prompt-box{font-size:15px}
+  .status-bar{font-size:14.5px}
+  .event-line{font-size:13px}
+}
+@media (max-width:430px){
+  .seat{width:92px}
+  .seat .face{width:38px;height:38px}
+  .seat .sname{font-size:12.5px}
+  .seat .schar{font-size:11px}
+  .seat .meta{font-size:10.5px}
+  .hcard{width:70px;max-width:70px;height:108px;padding:7px 4px}
+  .hcard .icon{font-size:25px}
+  .hcard .cname{font-size:13.5px}
+  .hcard .cdesc{font-size:11px}
+  .my-head .who{min-width:140px}
+}
+@media (max-height:660px){
+  :root{--seat-scale:.9}
+  .hand{min-height:0;margin-top:6px}
+  .hcard{height:106px}
+  .hcard .icon{font-size:24px;margin-top:4px}
+  .hcard .cdesc{display:block;font-size:11px}
+  .my-head .face{width:42px;height:42px}
+}
+@media (max-height:520px){
+  :root{--seat-scale:.76}
+  .seat .schar{display:block}
+  .seat .equip{display:none}
+  .hand{min-height:0}
+  .hcard{height:90px;padding:5px 4px}
+  .hcard .icon{font-size:20px;margin-top:2px}
+  .hcard .cname{font-size:13px}
+  .hcard .cdesc{display:block;font-size:10.5px;line-height:1.3}
+  .my-head .who small{display:block;font-size:12px}
+  .prompt-box{font-size:14px;padding:8px 10px}
+}
 </style>
 </head>
 <body>
@@ -276,6 +392,7 @@ code.roomcode{font-size:1.15em;font-weight:900;letter-spacing:.18em;background:#
       <button id="join-btn" type="button" class="btn-secondary" style="flex-shrink:0;padding:10px 22px;font-size:16px">접속</button>
     </div>
     <p id="conn-status" class="hint" style="text-align:center;margin:8px 0 0;font-weight:800;color:#8c2412" hidden></p>
+    <p class="hint" style="text-align:center;margin:8px 0 0">연결 버전 5 · 방장이랑 친구 화면 숫자가 같아야 접속돼. 다르면 새로고침해줘.</p>
 
     <div class="divider"><span class="label"><span style="color:#b3341f">◆</span> 총 인원 <span style="color:#b3341f">◆</span></span></div>
     <div style="display:flex;gap:8px" role="group" aria-label="총 인원">
@@ -309,7 +426,9 @@ code.roomcode{font-size:1.15em;font-weight:900;letter-spacing:.18em;background:#
       <li>방장이 나가거나 새로고침하면 그 판은 끝나. 중간 저장은 안 돼.</li>
       <li>친구 연결이 끊기면 같은 이름으로 다시 접속하면 자리로 돌아올 수 있어.</li>
       <li>같은 와이파이가 아니어도 돼. 인터넷만 되면 코드로 바로 접속해. 접속 중 표시가 뜨면 잠깐 기다려줘.</li>
-      <li>그래도 안 되면 카카오톡 안에서 열지 말고 브라우저(크롬·삼성 인터넷·사파리)로 링크를 열어봐. 방장은 친구가 들어올 때까지 화면을 켜두고 이 페이지를 열어둬야 해.</li>
+      <li>방장은 대기실에 <b>연결 준비 완료</b>가 뜬 뒤에 코드를 보내줘. 준비가 안 뜨면 와이파이·데이터를 바꿔서 다시 열어봐.</li>
+      <li>방장이랑 친구 둘 다 <b>같은 링크</b>를 브라우저(크롬·삼성 인터넷·사파리)로 열어줘. 카카오톡 안에서 열면 연결이 막힐 수 있어. 연결 버전 숫자가 서로 다르면 둘 다 새로고침해줘.</li>
+      <li>방장은 친구가 들어올 때까지 화면을 켜두고 이 페이지를 열어둬야 해. 다른 앱으로 넘어가면 연결이 끊길 수 있어.</li>
       <li>게임할 때 토큰 같은 건 안 닳아. 그냥 플레이하면 돼.</li>
     </ul>
   </details>
@@ -399,22 +518,22 @@ var WEAPON_RANGE = {
 };
 var isWeapon = (k) => (k in WEAPON_RANGE);
 var CHARACTERS = [
-  { id: "bart", name: "바트 캐시디", life: 4, ability: "체력을 잃을 때마다 카드 1장을 뽑는다" },
-  { id: "blackjack", name: "블랙 잭", life: 4, ability: "뽑는 두 번째 카드가 빨간색이면 1장 더 뽑는다" },
-  { id: "janet", name: "재난의 자넷", life: 4, ability: "뱅!을 빗나감으로, 빗나감을 뱅!으로 쓸 수 있다" },
-  { id: "gringo", name: "엘 그린고", life: 3, ability: "남 때문에 체력을 잃으면 그 사람 손패 1장을 가져온다" },
-  { id: "jesse", name: "제시 존스", life: 4, ability: "첫 카드를 남의 손패에서 뽑을 수 있다" },
-  { id: "jourdonnais", name: "주르도네", life: 4, ability: "술통 효과를 항상 가진다" },
-  { id: "kit", name: "킷 칼슨", life: 4, ability: "덱 위 3장을 보고 2장을 고른다" },
-  { id: "lucky", name: "럭키 듀크", life: 4, ability: "판정 카드를 2장 뒤집어 유리한 쪽을 고른다" },
-  { id: "paul", name: "폴 리그레트", life: 3, ability: "머스탱 효과를 항상 가진다" },
-  { id: "pedro", name: "페드로 라미레즈", life: 4, ability: "첫 카드를 버린 카드 더미에서 뽑을 수 있다" },
-  { id: "rose", name: "로즈 둘란", life: 4, ability: "스코프 효과를 항상 가진다" },
+  { id: "bart", name: "바트 캐시디", life: 4, ability: "체력을 잃을 때마다 덱에서 카드 1장을 뽑는다" },
+  { id: "blackjack", name: "블랙 잭", life: 4, ability: "뽑는 두 번째 카드가 빨간색(하트·다이아)이면 1장 더 뽑는다" },
+  { id: "janet", name: "재난의 자넷", life: 4, ability: "뱅!을 빗나감으로, 빗나감을 뱅!으로 바꿔 쓸 수 있다" },
+  { id: "gringo", name: "엘 그린고", life: 3, ability: "다른 사람 때문에 체력을 잃으면, 그 사람 손패 1장을 가져온다" },
+  { id: "jesse", name: "제시 존스", life: 4, ability: "카드 뽑을 때 첫 장을 다른 사람 손패에서 가져올 수 있다" },
+  { id: "jourdonnais", name: "주르도네", life: 4, ability: "술통을 항상 가진 것처럼, 뱅!을 맞을 때 판정 카드가 하트면 피한다" },
+  { id: "kit", name: "킷 칼슨", life: 4, ability: "카드 뽑을 때 덱 위 3장을 보고 그중 2장을 고른다" },
+  { id: "lucky", name: "럭키 듀크", life: 4, ability: "판정할 때(감옥·술통·다이너마이트) 카드를 2장 뒤집어 유리한 쪽을 고른다" },
+  { id: "paul", name: "폴 리그레트", life: 3, ability: "머스탱(말)을 항상 탄 것처럼, 다른 사람이 나를 쏠 때 거리가 1 멀어진다" },
+  { id: "pedro", name: "페드로 라미레즈", life: 4, ability: "카드 뽑을 때 첫 장을 버린 카드 더미 맨 위에서 가져올 수 있다" },
+  { id: "rose", name: "로즈 둘란", life: 4, ability: "스코프(망원경)를 항상 가진 것처럼, 다른 사람과의 거리가 1 가까워져 멀리 있는 상대도 쏠 수 있다" },
   { id: "sid", name: "시드 케첨", life: 4, ability: "카드 2장을 버리고 체력 1을 회복할 수 있다" },
-  { id: "slab", name: "슬랩 더 킬러", life: 4, ability: "내 뱅!은 빗나감 2장이 있어야 피한다" },
+  { id: "slab", name: "슬랩 더 킬러", life: 4, ability: "내 뱅!은 상대가 빗나감 2장을 내야 피할 수 있다" },
   { id: "suzy", name: "수지 라파예트", life: 4, ability: "손패가 비면 카드 1장을 뽑는다" },
-  { id: "vulture", name: "벌처 샘", life: 4, ability: "탈락한 사람의 카드를 전부 가져온다" },
-  { id: "willy", name: "윌리 더 키드", life: 4, ability: "뱅!을 한 차례에 여러 번 쓸 수 있다" }
+  { id: "vulture", name: "벌처 샘", life: 4, ability: "탈락한 사람의 손패와 장비 카드를 전부 가져온다" },
+  { id: "willy", name: "윌리 더 키드", life: 4, ability: "뱅!을 한 차례에 여러 번 쓸 수 있다 (보통은 1번만)" }
 ];
 var characterById = (id) => CHARACTERS.find((c) => c.id === id) ?? CHARACTERS[0];
 var ROLE_NAMES = {
@@ -1550,15 +1669,15 @@ function aiStep(state) {
 /* ===== 메타 ===== */
 var CARD_META = {
   bang:{icon:"🔫",desc:"사거리 안 상대 쏘기"}, missed:{icon:"💨",desc:"뱅! 피하기"},
-  beer:{icon:"🍺",desc:"체력 +1"}, panic:{icon:"😱",desc:"거리 1 카드 가져오기"},
+  beer:{icon:"🍺",desc:"체력 +1"}, panic:{icon:"😱",desc:"거리 1 상대 카드 가져오기"},
   catbalou:{icon:"🐱",desc:"상대 카드 버리게"}, stagecoach:{icon:"🐎",desc:"2장 뽑기"},
   wellsfargo:{icon:"🏦",desc:"3장 뽑기"}, store:{icon:"🏪",desc:"전원 1장씩 고르기"},
   indians:{icon:"🏹",desc:"전원 뱅! or 체력-1"}, gatling:{icon:"💥",desc:"전원에게 뱅!"},
   duel:{icon:"⚔️",desc:"번갈아 뱅! 내기"}, saloon:{icon:"🍻",desc:"전원 체력 +1"},
   volcanic:{icon:"🔫",blue:true,desc:"사거리1·뱅! 무제한"}, schofield:{icon:"🔫",blue:true,desc:"사거리 2"},
   remington:{icon:"🔫",blue:true,desc:"사거리 3"}, carabine:{icon:"🔫",blue:true,desc:"사거리 4"},
-  winchester:{icon:"🔫",blue:true,desc:"사거리 5"}, scope:{icon:"🔭",blue:true,desc:"거리 -1"},
-  mustang:{icon:"🐴",blue:true,desc:"내 거리 +1"}, barrel:{icon:"🛢️",blue:true,desc:"하트 판정 회피"},
+  winchester:{icon:"🔫",blue:true,desc:"사거리 5"}, scope:{icon:"🔭",blue:true,desc:"상대 거리 -1, 멀리 쏘기"},
+  mustang:{icon:"🐴",blue:true,desc:"상대가 보는 내 거리 +1"}, barrel:{icon:"🛢️",blue:true,desc:"판정 카드 하트면 뱅! 회피"},
   jail:{icon:"⛓️",blue:true,desc:"상대 차례 막기"}, dynamite:{icon:"🧨",blue:true,desc:"♠2~9면 체력-3"}
 };
 var ROLE_META = {
@@ -1722,12 +1841,20 @@ var inRoom=false;
    쓰지 않는다. 방장과 친구 모두 공개 중계 서버(MQTT over WSS) 여러 곳에
    동시에 붙고, 어느 한 곳으로든 닿으면 접속된다. 같은 와이파이인지와
    상관없고, 한 서버가 막혀 있어도 다른 서버로 들어온다. */
+var NET_VERSION="5";
 var RELAY_BROKERS=["wss://broker.emqx.io:8084/mqtt",
                    "wss://broker.hivemq.com:8884/mqtt",
-                   "wss://test.mosquitto.org:8081/mqtt"];
+                   "wss://test.mosquitto.org:8081/mqtt",
+                   "wss://broker.connectmq.com:8084/mqtt",
+                   "wss://broker-cn.emqx.io:8084/mqtt",
+                   "wss://mqtt.eclipseprojects.io:443/mqtt"];
 var mqttClients=[];       /* [{client,connected,everConnected}] 브로커별 연결 */
 var mqttGuestSeen={}, relayState="";   /* "" 준비 중 | "ready" | "failed" */
 var joinSettled=false, joinTimers=[], relayPingTimer=null, guestHelloTimer=null;
+var guestEverConnected=false, guestJoinStartedAt=0;
+function connectedBrokerCount(){
+  return mqttClients.filter(function(c){return c.connected&&c.client&&c.client.connected;}).length;
+}
 var lastHostMsgAt=0, netGen=0, lockedHostId=null, hostLostNotice=false;
 var claimPending=false, claimTimer=null, claimAttempts=0, roomCreatedAt=0, hostEnterTimer=null;
 /* 중계 메시지는 방 코드에서 만든 키로 AES-GCM 암호화한다. 공개 중계 서버를
@@ -1753,6 +1880,17 @@ function newPlayer(seat,name,isHost,token){
 }
 
 /* ===== 뷰 만들기 (방장이 각자 시점으로 잘라서 보냄) ===== */
+/* 손패 정렬: 뱅·빗나감·맥주 먼저, 장비(파란 카드)는 뒤로, 같은 카드는 나란히 */
+var HAND_ORDER={bang:0,missed:1,beer:2,panic:3,catbalou:4,duel:5,indians:6,gatling:7,
+  stagecoach:8,wellsfargo:9,store:10,saloon:11,volcanic:20,schofield:21,remington:22,
+  carabine:23,winchester:24,scope:25,mustang:26,barrel:27,jail:28,dynamite:29};
+function sortedHand(hand){
+  return hand.slice().sort(function(a,b){
+    var d=(HAND_ORDER[a.kind]!=null?HAND_ORDER[a.kind]:15)-
+          (HAND_ORDER[b.kind]!=null?HAND_ORDER[b.kind]:15);
+    return d!==0?d:a.id-b.id;
+  });
+}
 function buildView(meSeat){
   var now=Date.now();
   var me=meSeat>=0?state.players[meSeat]:null;
@@ -1785,7 +1923,7 @@ function buildView(meSeat){
         connected:p.kind==="ai"||p.seat===0&&mode!=="guest"||!!connectedSeats[p.seat],
         distanceFromMe:(me&&me.alive&&p.alive&&p.seat!==meSeat)?distance(state,meSeat,p.seat):null};
     }),
-    myHand:me?me.hand:[],myRole:me?me.role:null,
+    myHand:me?sortedHand(me.hand):[],myRole:me?me.role:null,
     current:state.current,phase:state.phase,turnCount:state.turnCount,
     pending:pd?{type:pd.type,
       source:("source" in pd)?pd.source:null,
@@ -2233,13 +2371,19 @@ function connectRelayBroker(url,gen){
     if(gen!==netGen){ try{client.end(true);}catch(e){} return; }
     entry.connected=true; entry.everConnected=true;
     if(mode==="host"){
-      client.subscribe([relayBase()+"/to-host",relayBase()+"/claim"],{qos:1});
+      client.subscribe([relayBase()+"/to-host",relayBase()+"/claim"],{qos:1},function(){
+        if(gen===netGen&&mode==="host") publishRelay(relayBase()+"/claim",{t:"hostProbe"});
+      });
       publishRelay(relayBase()+"/claim",{t:"hostProbe"});
       if(relayState!=="ready"){ relayState="ready"; scheduleClaimCheck(gen); }
       if(inRoom) broadcast();
     }else if(mode==="guest"){
-      client.subscribe([relayBase()+"/to-guest/"+myRelayId,relayBase()+"/all"],{qos:1});
+      guestEverConnected=true;
+      client.subscribe([relayBase()+"/to-guest/"+myRelayId,relayBase()+"/all"],{qos:1},function(){
+        if(gen===netGen&&mode==="guest"&&!joinSettled) sendHello();
+      });
       sendHello();
+      updateGuestConnStatus();
     }
   });
   client.on("message",function(topic,payload){
@@ -2248,8 +2392,10 @@ function connectRelayBroker(url,gen){
       if(data&&gen===netGen) onRelayMessage(topic,data);
     });
   });
-  client.on("close",function(){ entry.connected=false; updateRelayState(); });
-  client.on("offline",function(){ entry.connected=false; updateRelayState(); });
+  client.on("close",function(){ entry.connected=false; updateRelayState();
+    if(mode==="host"&&inRoom) broadcast(); else if(mode==="guest") updateGuestConnStatus(); });
+  client.on("offline",function(){ entry.connected=false; updateRelayState();
+    if(mode==="host"&&inRoom) broadcast(); else if(mode==="guest") updateGuestConnStatus(); });
   client.on("error",function(){});
 }
 function updateRelayState(){
@@ -2362,6 +2508,20 @@ function guestLeft(key){
   broadcast();
 }
 /* ===== 접속 (손님 쪽) ===== */
+function updateGuestConnStatus(){
+  if(mode!=="guest"||joinSettled) return;
+  var n=connectedBrokerCount(), total=RELAY_BROKERS.length;
+  var waited=Date.now()-guestJoinStartedAt;
+  if(n>0){
+    connStatus("중계 서버 "+n+"/"+total+"곳 연결됨. 방장 찾는 중… 코드 "+roomCode+
+      " (연결 버전 "+NET_VERSION+")");
+  }else if(waited>9000){
+    connStatus("중계 서버에 아직 연결이 안 됐어 (0/"+total+"곳). 와이파이·데이터를 바꿔보거나, "+
+      "카카오톡 안이면 브라우저(크롬·삼성 인터넷·사파리)로 링크를 열어줘. 계속 시도 중이야.");
+  }else{
+    connStatus("중계 서버에 연결 중… (0/"+total+"곳)");
+  }
+}
 function joinRoom(){
   if(!checkName()) return;
   var code=$("join-code").value.replace(/[^A-Za-z]/g,"").toUpperCase();
@@ -2372,23 +2532,27 @@ function joinRoom(){
   homeNotice(""); setBusy(true,"접속 중…");
   netGen++; var gen=netGen;
   mode="guest"; roomCode=code; joinSettled=false;
+  guestEverConnected=false; guestJoinStartedAt=Date.now();
   lockedHostId=null; hostLostNotice=false;
   relaySeq=Date.now(); lastRelaySeq={};
   relayForCode=""; relayKey=null; relayTopicBase="";
-  connStatus("방장에게 연결 중…");
+  connStatus("중계 서버에 연결 중…");
   startRelay(gen);
   later(function(){
-    if(gen===netGen&&!joinSettled)
-      connStatus("아직 방장을 못 찾았어. 방장이 방을 열어둔 상태인지, 코드가 맞는지 확인해줘. 계속 찾는 중이야.");
-  },7000);
-  later(function(){
     if(gen!==netGen||joinSettled) return;
-    leaveToHome("방에 연결하지 못했어. 방장이 방을 열어둔 상태인지, 코드 "+code+
-      " 가 맞는지 확인해줘. 카카오톡 안에서 열었다면 브라우저로 열어봐.");
-  },25000);
+    if(guestEverConnected){
+      leaveToHome("방에 연결하지 못했어. 중계 서버에는 붙었는데 방장이 안 보여. "+
+        "방장이 대기실 화면을 켜둔 상태인지, 코드 "+code+" 가 맞는지, "+
+        "연결 버전 숫자가 방장이랑 같은지 확인해줘. 다르면 둘 다 새로고침해서 다시 해봐.");
+    }else{
+      leaveToHome("방에 연결하지 못했어. 중계 서버 자체에 연결이 안 됐어. "+
+        "와이파이·데이터를 바꿔보고, 카카오톡 안에서 열었다면 브라우저(크롬·삼성 인터넷·사파리)로 "+
+        "링크를 열어줘. 방장도 같은 링크를 브라우저로 열어야 해.");
+    }
+  },45000);
   guestHelloTimer=setInterval(function(){
-    if(gen===netGen&&!joinSettled) sendHello();
-  },2000);
+    if(gen===netGen&&!joinSettled){ sendHello(); updateGuestConnStatus(); }
+  },1500);
 }
 function sendHello(){
   if(mode!=="guest") return;
@@ -2549,11 +2713,14 @@ function renderLobby(){
   html+='<div style="text-align:center"><button type="button" class="btn-secondary" id="lobby-copy">코드 복사</button></div>';
   if(mode==="host"){
     var everConnected=mqttClients.some(function(c){return c.everConnected;});
+    var brokerN=connectedBrokerCount(), brokerTotal=RELAY_BROKERS.length;
     html+='<p class="hint" style="text-align:center;margin:8px 0 0">'+
-      (relayState==="ready"?"연결 준비 완료 — 친구가 코드 넣으면 바로 들어와":
-       relayState==="failed"?'<span style="color:#b3341f;font-weight:800">연결 서버에 붙지 못했어. 인터넷 확인하고, 나가서 다시 만들어줘.</span>':
-       everConnected?"연결이 잠깐 끊겼어. 다시 붙는 중이야.":
-       "연결 준비 중… 잠깐만 기다려줘")+'</p>';
+      (relayState==="ready"?"연결 준비 완료 (중계 "+brokerN+"/"+brokerTotal+"곳 · 연결 버전 "+NET_VERSION+") — 친구가 코드 넣으면 바로 들어와":
+       relayState==="failed"||(!everConnected&&Date.now()-roomCreatedAt>9000)?
+        '<span style="color:#b3341f;font-weight:800">중계 서버에 아직 못 붙었어 ('+brokerN+"/"+brokerTotal+"곳). 이 상태에선 친구가 못 들어와. "+
+        "와이파이·데이터를 바꿔보거나, 브라우저(크롬·삼성 인터넷·사파리)로 이 링크를 다시 열어줘. 계속 시도 중이야.</span>":
+       everConnected?"연결이 잠깐 끊겼어. 다시 붙는 중이야. ("+brokerN+"/"+brokerTotal+"곳)":
+       "연결 준비 중… 잠깐만 기다려줘 ("+brokerN+"/"+brokerTotal+"곳)")+'</p>';
   }
   html+='<div class="divider"><span class="label">모인 사람 '+humans.length+'명</span></div>';
   humans.forEach(function(p){
@@ -2601,6 +2768,7 @@ function renderTable(){
   var targets=targetableSeats();
   var html="";
   view.players.forEach(function(p){
+    if(p.seat===view.meSeat) return; /* 내 정보는 아래 내 영역에 크게 보여준다 */
     var pos=seatPos(p.seat);
     var cls="seat";
     if(!p.alive) cls+=" dead";
@@ -2625,8 +2793,9 @@ function renderTable(){
     if(p.characterName) html+='<div class="schar">'+esc(p.characterName)+'</div>';
     html+='<div class="life">'+lifeHtml(Math.max(0,p.life),p.maxLife)+'</div>';
     html+='<div class="meta">손패 '+p.handCount+'장'+
-      (p.distanceFromMe!==null?" · 거리 "+p.distanceFromMe:"")+
-      (p.role?" · "+ROLE_META[p.role].name:"")+'</div>';
+      (p.distanceFromMe!==null?" · 거리 "+p.distanceFromMe:"")+'</div>';
+    if(p.role) html+='<div class="meta role-line">'+ROLE_META[p.role].name+'</div>';
+    /* 좁은 화면에서 meta가 어중간하게 접히지 않게 CSS에서 줄바꿈을 막는다 */
     if(p.inPlay.length){
       html+='<div class="equip">'+p.inPlay.map(function(c){
         return "<span>"+CARD_META[c.kind].icon+" "+esc(cardName(c.kind))+"</span>";
@@ -3059,6 +3228,11 @@ function fxReduced(){
   return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 function seatCenter(seat){
+  if(view&&seat===view.meSeat){
+    var mine=$("my-area");
+    if(mine&&!mine.hidden){ var mr=mine.getBoundingClientRect();
+      return {x:mr.left+mr.width/2,y:mr.top+40}; }
+  }
   var el=document.querySelector('.seat-card[data-seat="'+seat+'"]');
   if(el){ var r=el.getBoundingClientRect();
     return {x:r.left+r.width/2,y:r.top+r.height/2}; }
@@ -3381,6 +3555,17 @@ Array.prototype.forEach.call(document.querySelectorAll(".diff-chip"),function(b)
       x.setAttribute("aria-pressed",String(x===b));
     });
   };
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) return;
+  mqttClients.forEach(function(c){
+    if(c.client&&!c.client.connected&&c.client.reconnect){
+      try{ c.client.reconnect(); }catch(e){}
+    }
+  });
+  if(mode==="host"&&inRoom) broadcast();
+  else if(mode==="guest"&&!joinSettled){ sendHello(); updateGuestConnStatus(); }
+  else if(mode==="guest"&&joinSettled) sendToHost({t:"ping"});
 });
 $("create-btn").onclick=createRoom;
 $("join-btn").onclick=joinRoom;
