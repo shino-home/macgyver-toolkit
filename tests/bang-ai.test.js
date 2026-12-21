@@ -30,3 +30,20 @@ test("discard strategy keeps defensive cards when low on life",()=>{
  const state={players:[me],difficulty:"hard"};
  const ids=AI.chooseDiscard(state,0,ctxFor(state));assert.ok(ids.includes(4));assert.ok(!ids.includes(2));
 });
+
+test("public AI state hides opponent roles and exact hand cards",()=>{
+ const me=p(0,"sheriff"),op=p(1,"outlaw");op.hand=[{id:9,kind:"bang"},{id:10,kind:"beer"}];
+ const view=AI.publicState({players:[me,op]},0);
+ assert.equal(view.players[1].role,null);
+ assert.deepEqual(view.players[1].hand.map(c=>c.kind),["unknown","unknown"]);
+ assert.equal(view.players[0].role,"sheriff");
+});
+test("AI choice is unchanged when only hidden opponent roles and card identities change",()=>{
+ const me=p(0,"sheriff"),a=p(1,"outlaw"),b=p(2,"deputy");
+ a.hand=[{id:1,kind:"bang"}];b.hand=[{id:2,kind:"missed"}];
+ const s={difficulty:"hard",players:[me,a,b],suspicion:{1:3},options:[{kind:"bang",cardId:7,targets:[1,2]}]};
+ const x=AI.chooseMove(AI.publicState(s,0),0,ctxFor(s));
+ a.role="deputy";b.role="outlaw";a.hand=[{id:4,kind:"beer"},{id:5,kind:"panic"}];
+ const y=AI.chooseMove(AI.publicState(s,0),0,ctxFor(s));
+ assert.equal(x.targetSeat,y.targetSeat);assert.equal(x.cardId,y.cardId);
+});
