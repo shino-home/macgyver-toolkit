@@ -9,10 +9,14 @@
 From the repository root with Node.js 18+:
 
 ```sh
-node --test tests/bang-rules.test.js tests/bang-ai.test.js
+node --test tests/bang-rules.test.js tests/bang-ai.test.js tests/bang-discard-ui.test.js tests/bang-ui-state.test.js
 ```
 
 No npm dependencies are required.
+
+## UI stability helpers
+- `js/bang-ui-state.js`: tested chat scroll preservation and host-only idle-player decisions.
+- `tests/bang-ui-state.test.js`: focused regression tests for those UI state rules.
 
 ## Layout (incremental, safe refactor)
 - `bang.html`: current game host, game rules, rendering, and multiplayer. The large existing page remains the runtime entry point for now.
