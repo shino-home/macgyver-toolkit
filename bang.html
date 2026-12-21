@@ -3707,6 +3707,8 @@ function discardDown(state, seat, cardIds) {
   const excess = p.hand.length - p.life;
   if (cardIds.length !== excess)
     return `${excess}장을 버려야 합니다.`;
+  if (new Set(cardIds).size !== cardIds.length)
+    return "같은 카드를 중복해서 버릴 수 없습니다.";
   const cards = cardIds.map((id) => p.hand.find((c) => c.id === id));
   if (cards.some((c) => !c))
     return "없는 카드입니다.";
