@@ -23,3 +23,5 @@ test("duplicate name rejected except matching reconnect token",()=>{assert.equal
 test("room code I/O confusion and normalization",()=>{assert.equal(UI.hasRoomCodeConfusable("IOAB"),true);assert.equal(UI.hasRoomCodeConfusable("ABCD"),false);assert.equal(UI.normalizeRoomCode("a-bcde"),"ABCD");});
 test("turn timeout triggers AI takeover at threshold",()=>{assert.equal(UI.shouldTakeover(60000,60000),true);assert.equal(UI.shouldTakeover(59000,60000),false);});
 test("chat autoscroll preserves reader position when away from bottom",()=>{assert.equal(UI.shouldAutoScroll(0,200,900,48),false);assert.equal(UI.shouldAutoScroll(660,200,900,48),true);});
+
+test("fallback UI helpers match core scroll and host permission behavior",()=>{assert.equal(UI.shouldAutoScroll(0,100,800,48),false);assert.equal(UI.shouldAutoScroll(652,100,800,48),true);assert.equal(UI.canHostDecide(true,0,0),true);assert.equal(UI.canHostDecide(true,0,1),false);});
