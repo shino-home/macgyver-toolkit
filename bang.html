@@ -2755,6 +2755,7 @@ html.forced-landscape .room-code-big{font-size:40px}
   <span class="mp-scale" id="mp-scale-label">844×390</span>
   <button id="mp-exit-btn" type="button">모바일 보기 나가기 ✕</button>
 </div>
+<script src="js/bang-discard-ui.js"></script>
 <script>
 /* 가로 안내 버튼은 본 스크립트보다 먼저 연결한다.
    본 스크립트가 늦게 뜨거나 중간에 멈춰도, 이 버튼들만으로
@@ -4197,7 +4198,7 @@ var guestConns={};        /* peerId -> 방장 기준 친구별 연결 상태 */
 var connectedSeats={};    /* seat -> true (방장 기준) */
 var view=null;            /* 화면에 그리는 내 시점 뷰 */
 var clientId=randomToken("c").slice(0,16);
-var selectedCard=null, discardSel=[], sidMode=false, sidSel=[];
+var selectedCard=null, discardSel=[], discardWasActive=false, sidMode=false, sidSel=[];
 var peekCard=null, lastDescBarCard=null;   /* 모바일: 눌러서 설명을 띄운 손패 카드 */
 var suspicion={};
 var SUSPECT_CLASS={"무법자":"outlaw","부관":"deputy","배신자":"renegade","신뢰":"trust"};
@@ -6605,6 +6606,8 @@ function renderMyArea(){
   view.playable.forEach(function(o){ playableIds[o.cardId]=o; });
   var discardMode=myTurn&&view.phase==="discard";
   var excess=discardMode?view.myHand.length-me.life:0;
+  discardSel=BANGDiscardUI.syncSelection(discardSel,view.myHand.map(function(c){return c.id;}),excess,discardMode&&!discardWasActive);
+  discardWasActive=discardMode;
   if(selectedCard!==null&&!playableIds[selectedCard]) selectedCard=null;
   var peek=peekCard!==null?view.myHand.filter(function(c){return c.id===peekCard;})[0]:null;
   if(peekCard!==null&&!peek) peekCard=null;
@@ -6819,8 +6822,7 @@ function isMobileHand(){
 function onHandCard(cardId,myTurn,discardMode){
   var mobile=isMobileHand();
   if(discardMode){
-    var idx=discardSel.indexOf(cardId);
-    if(idx>=0) discardSel.splice(idx,1); else discardSel.push(cardId);
+    discardSel=BANGDiscardUI.toggleSelection(discardSel,cardId,view.myHand.length-me.life);
     peekCard=cardId;
     render(); return;
   }
