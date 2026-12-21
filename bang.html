@@ -3002,6 +3002,189 @@ html.forced-landscape #hand .hcard .suit{
   html.forced-landscape #room .my-head .face{width:62px;height:62px}
 }
 
+
+/* ===== 메모 11가지 2차 수정 =====
+   1 안내창/깃허브 겹침 2 상태창 아래 여백 3 덱 겹침·글자 잘림
+   4 손패 휠·스와이프 5 손패 안내 제거(JS) 6·8 아이템 작은 팝업
+   7 판정 이벤트 공유 9 말풍선 잘림 10 중복 안내 비우기(JS)
+   11 5명 타원·6/7명 사각형 둘레 배치 */
+
+/* 11. 6·7명은 사각형 테이블, 장비는 아이콘만 */
+#table-wrap[data-count="6"] .table-oval,
+#table-wrap[data-count="7"] .table-oval{border-radius:38px;width:99%;height:97%}
+#table-wrap[data-count="6"] .equip-rail button span,
+#table-wrap[data-count="7"] .equip-rail button span{display:none}
+#table-wrap[data-count="6"] .equip-rail button,
+#table-wrap[data-count="7"] .equip-rail button{padding:3px;min-height:26px}
+#table-wrap[data-count="6"] .equip-rail button .wc,
+#table-wrap[data-count="7"] .equip-rail button .wc{width:20px;height:20px}
+
+/* 3. 덱·버린 카드 이름표가 자리 뒤에 숨지 않게 */
+#center-piles{z-index:6}
+#center-piles .pile-label{bottom:-7px;font-size:11px;padding:1px 8px;
+  background:rgba(30,17,8,.94);color:#ffe9b8;
+  border:1px solid rgba(224,170,62,.9)}
+#center-piles .discard-card{overflow:hidden}
+#center-piles .discard-card .dc-name{max-width:100%;overflow:visible}
+
+/* 9. 말풍선은 자리 밖 오버레이로 띄워 덱·옆자리에 안 가리게 */
+.bubble.bubble-float{position:absolute;z-index:40;width:max-content;
+  max-width:min(240px,58%);white-space:normal;overflow:visible;
+  text-overflow:clip;word-break:keep-all;text-align:center;
+  transform:translate(-50%,-100%);pointer-events:none;
+  animation:bubblefloatin .18s ease-out}
+.bubble.bubble-float.below{bottom:auto;transform:translate(-50%,0)}
+.bubble.bubble-float::after{top:100%;bottom:auto;
+  border-top-color:var(--saloon-gold-dim,#96682f);border-bottom:0}
+.bubble.bubble-float.below::after{top:auto;bottom:100%;
+  border-top-color:transparent;
+  border-bottom:7px solid var(--saloon-gold-dim,#96682f)}
+@keyframes bubblefloatin{from{opacity:0}to{opacity:1}}
+
+/* 6·8. 아이템 설명 작은 팝업 (아이템 근처) */
+#item-tip{position:fixed;z-index:95;width:178px;max-width:calc(100vw - 16px);
+  padding:10px 12px 11px;border-radius:14px;color:#fff6dd;
+  background:linear-gradient(180deg,#6b3d1e,#3a2110 72%,#2a180a);
+  border:2px solid #e0aa3e;box-shadow:0 16px 36px rgba(0,0,0,.62);
+  font-family:inherit}
+#item-tip[hidden]{display:none}
+#item-tip.blue{background:linear-gradient(180deg,#33506e,#1d3049 72%,#142335);
+  border-color:#8fb4d8}
+#item-tip .tip-head{display:flex;align-items:center;gap:9px;padding-right:22px}
+#item-tip .tip-icon.wc{width:38px;height:38px;border-radius:9px;flex:0 0 auto}
+#item-tip .tip-head b{display:block;font-size:16px;font-weight:900;line-height:1.2}
+#item-tip .tip-suit{display:block;font-size:12.5px;font-weight:850;color:#f0d9a8}
+#item-tip .tip-suit.red{color:#ffb59d}
+#item-tip .tip-desc{margin:7px 0 0;font-size:13px;font-weight:750;
+  line-height:1.45;color:#fff0d0;word-break:keep-all}
+#item-tip .tip-x{position:absolute;top:5px;right:5px;width:26px;height:26px;
+  min-height:26px;padding:0;border-radius:50%;cursor:pointer;
+  background:rgba(20,11,5,.55);color:#ffe9b8;
+  border:1.5px solid rgba(224,170,62,.8);font-size:13px;font-weight:900}
+
+/* 7. 판정 이벤트: 가운데 작게 카드 뒤집힘 + 성공/실패 */
+#check-float{position:absolute;left:50%;top:47%;z-index:35;
+  transform:translate(-50%,-50%);pointer-events:none;text-align:center;
+  padding:10px 16px 11px;border-radius:16px;color:#fff6dd;
+  background:linear-gradient(180deg,rgba(107,61,30,.96),rgba(42,24,10,.96));
+  border:2px solid #e0aa3e;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+#check-float[hidden]{display:none}
+#check-float .check-label{font-size:13px;font-weight:900;color:#ffd98a;
+  white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#check-float .check-cards{display:flex;gap:8px;justify-content:center;margin:7px 0}
+#check-float .check-card{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;width:50px;height:70px;border-radius:8px;
+  background:linear-gradient(180deg,#fffdf4,#f3e2c2);color:#2c1c0e;
+  border:2px solid #a97c46;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+#check-float .check-card b{font-size:19px;font-weight:900;line-height:1.1}
+#check-float .check-card small{font-size:10px;font-weight:850;color:#7a5a34}
+#check-float .check-card.red{color:#c22e16}
+#check-float .check-card.picked{border-color:#3f9e4d;
+  box-shadow:0 0 0 3px rgba(63,158,77,.55),0 6px 14px rgba(0,0,0,.45)}
+#check-float.show .check-card{animation:checkflip .48s ease-out}
+#check-float .check-result{display:inline-block;padding:2px 14px;
+  border-radius:999px;font-size:14px;font-weight:900;white-space:nowrap;
+  color:#fff8e6;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#check-float .check-result.ok{background:linear-gradient(180deg,#3f9e4d,#256b32);
+  border:1.5px solid #b9e6c0}
+#check-float .check-result.bad{background:linear-gradient(180deg,#e0522e,#9c2812);
+  border:1.5px solid #ffd98a}
+@keyframes checkflip{from{transform:rotateY(90deg) scale(.82);opacity:0}
+  to{transform:rotateY(0) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  #check-float.show .check-card{animation:none}
+  .bubble.bubble-float{animation:none}
+}
+
+/* 넓은 화면: 6·7명 자리 조금 줄이기 */
+@media (min-width:701px){
+  #table-wrap[data-count="6"] .seat{width:112px}
+  #table-wrap[data-count="6"] .seat .face{width:48px;height:48px}
+  #table-wrap[data-count="7"] .seat{width:104px}
+  #table-wrap[data-count="7"] .seat .face{width:44px;height:44px}
+}
+
+/* 폰 가로 */
+@media (orientation:landscape) and (max-height:560px) and (pointer:coarse){
+  /* 1. 안내창은 버튼 사이 빈 칸에만 (JS가 실제 버튼 너비로 다시 잡는다) */
+  #room #event-line.desc-zone{left:262px;right:167px;width:auto;transform:none}
+  #room:has(#invite-btn:not([hidden])) #event-line.desc-zone,
+  #room:has(#conn-chip:not([hidden])) #event-line.desc-zone{
+    left:352px;right:167px;width:auto;transform:none}
+  /* 2. 상태창 내용을 세로로 고르게 펴서 아래 여백을 없앤다 */
+  #room .my-status{justify-content:flex-start}
+  #room .my-head{flex:1 1 auto;min-height:0;justify-content:space-evenly}
+  #room .my-ability{flex:0 0 auto;font-size:12px;line-height:1.4}
+  #room .my-side .weapon{font-size:12px}
+  #room .my-equip .equip-chip{font-size:10.5px;padding:3px 6px;gap:4px}
+  #room .my-equip .equip-chip .wc{width:14px;height:14px}
+  /* 3. 가운데 덱: 5명은 위로, 6·7명은 사각형 가운데 */
+  #center-piles{top:43%}
+  #table-wrap[data-count="6"] #center-piles,
+  #table-wrap[data-count="7"] #center-piles{top:48.5%}
+  /* 4. 손패 스와이프 스크롤 */
+  #hand{touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
+  #hand .hcard{touch-action:pan-y}
+  /* 11. 6·7명 자리 줄이고 캐릭터 이름·역할 줄은 접어 높이를 낮춘다 */
+  #table-wrap[data-count="6"] .seat{width:88px}
+  #table-wrap[data-count="6"] .seat .face{width:30px;height:30px}
+  #table-wrap[data-count="7"] .seat{width:80px}
+  #table-wrap[data-count="7"] .seat .face{width:27px;height:27px}
+  #table-wrap[data-count="6"] .seat .schar,
+  #table-wrap[data-count="7"] .seat .schar,
+  #table-wrap[data-count="6"] .seat .role-line,
+  #table-wrap[data-count="7"] .seat .role-line{display:none}
+  #table-wrap[data-count="6"] .seat .sname,
+  #table-wrap[data-count="7"] .seat .sname{font-size:11.5px;line-height:1.15}
+  #table-wrap[data-count="6"] .seat .life,
+  #table-wrap[data-count="7"] .seat .life{font-size:10.5px;line-height:1.15}
+  #table-wrap[data-count="6"] .seat .meta,
+  #table-wrap[data-count="7"] .seat .meta{font-size:8.5px;line-height:1.2}
+  #check-float{top:47%;padding:8px 13px 9px}
+  #check-float .check-card{width:44px;height:62px}
+  #check-float .check-card b{font-size:17px}
+}
+/* 강제 가로 복제본 (위 폰 가로 블록과 같이 고쳐야 한다) */
+html.forced-landscape #room #event-line.desc-zone{
+  left:262px;right:167px;width:auto;transform:none}
+html.forced-landscape #room:has(#invite-btn:not([hidden])) #event-line.desc-zone,
+html.forced-landscape #room:has(#conn-chip:not([hidden])) #event-line.desc-zone{
+  left:352px;right:167px;width:auto;transform:none}
+html.forced-landscape #room .my-status{justify-content:flex-start}
+html.forced-landscape #room .my-head{
+  flex:1 1 auto;min-height:0;justify-content:space-evenly}
+html.forced-landscape #room .my-ability{flex:0 0 auto;font-size:12px;line-height:1.4}
+html.forced-landscape #room .my-side .weapon{font-size:12px}
+html.forced-landscape #room .my-equip .equip-chip{
+  font-size:10.5px;padding:3px 6px;gap:4px}
+html.forced-landscape #room .my-equip .equip-chip .wc{width:14px;height:14px}
+html.forced-landscape #center-piles{top:43%}
+html.forced-landscape #table-wrap[data-count="6"] #center-piles,
+html.forced-landscape #table-wrap[data-count="7"] #center-piles{top:48.5%}
+html.forced-landscape #hand{
+  touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
+html.forced-landscape #hand .hcard{touch-action:pan-y}
+html.forced-landscape #table-wrap[data-count="6"] .seat{width:88px}
+html.forced-landscape #table-wrap[data-count="6"] .seat .face{width:30px;height:30px}
+html.forced-landscape #table-wrap[data-count="7"] .seat{width:80px}
+html.forced-landscape #table-wrap[data-count="7"] .seat .face{width:27px;height:27px}
+html.forced-landscape #table-wrap[data-count="6"] .seat .schar,
+html.forced-landscape #table-wrap[data-count="7"] .seat .schar,
+html.forced-landscape #table-wrap[data-count="6"] .seat .role-line,
+html.forced-landscape #table-wrap[data-count="7"] .seat .role-line{display:none}
+html.forced-landscape #table-wrap[data-count="6"] .seat .sname,
+html.forced-landscape #table-wrap[data-count="7"] .seat .sname{
+  font-size:11.5px;line-height:1.15}
+html.forced-landscape #table-wrap[data-count="6"] .seat .life,
+html.forced-landscape #table-wrap[data-count="7"] .seat .life{
+  font-size:10.5px;line-height:1.15}
+html.forced-landscape #table-wrap[data-count="6"] .seat .meta,
+html.forced-landscape #table-wrap[data-count="7"] .seat .meta{
+  font-size:8.5px;line-height:1.2}
+html.forced-landscape #check-float{top:47%;padding:8px 13px 9px}
+html.forced-landscape #check-float .check-card{width:44px;height:62px}
+html.forced-landscape #check-float .check-card b{font-size:17px}
+
 </style>
 </head>
 <body>
@@ -3108,6 +3291,7 @@ html.forced-landscape #hand .hcard .suit{
     <div class="table-oval" aria-hidden="true"></div>
     <div id="seats"></div>
     <div class="center-piles" id="center-piles"></div>
+    <div id="check-float" hidden aria-live="polite"></div>
   </div>
   <div id="event-line" class="desc-zone" role="status" hidden>
     <div class="desc-action">
@@ -3144,6 +3328,8 @@ html.forced-landscape #hand .hcard .suit{
   <button id="forced-off-btn" type="button" aria-label="가로 고정 끄기">✕</button>
 </div>
 </div><!-- /#app -->
+
+<div id="item-tip" hidden role="dialog" aria-label="카드 설명"></div>
 
 <div id="rotate-overlay" role="alertdialog" aria-label="폰을 가로로 돌려줘">
   <div class="rotate-phone" aria-hidden="true"></div>
@@ -3562,6 +3748,8 @@ function newRoomState(totalPlayers, difficulty) {
     winnerSeats: [],
     suspicion: {},
     publicEvents: [],
+    checkEvents: [],
+    checkSeq: 0,
     nextAiAt: 0,
     decisionSeat: null,
     decisionSince: Date.now(),
@@ -3677,6 +3865,7 @@ function startGame(state) {
   state.log = [];
   state.turnCount = 1;
   state.gameSeq = (state.gameSeq || 0) + 1;
+  state.checkEvents = [];
   state.introUntil = Date.now() + GAME_INTRO_MS;
   state.nextAiAt = state.introUntil + 650;
   state.waitPrompt = null;
@@ -3739,7 +3928,7 @@ function weaponRange(p) {
 }
 var hasVolcanic = (p) => p.inPlay.some((c) => c.kind === "volcanic");
 var canBangAgain = (state, p) => !state.bangUsed || hasVolcanic(p) || p.characterId === "willy";
-function flipCheck(state, seat, good) {
+function flipCheck(state, seat, good, kind) {
   const p = playerAt(state, seat);
   const flips = drawCards(state, p.characterId === "lucky" ? 2 : 1);
   flips.forEach((c) => state.discard.push(c));
@@ -3749,6 +3938,14 @@ function flipCheck(state, seat, good) {
      good으로 넘기면 반대가 된다. 호출 쪽에서 유리한 쪽으로 넘긴다. */
   const ok = p.characterId === "lucky" ? flips.some(good) : good(flips[0]);
   log(state, `${p.name} 판정: ${label} ${ok ? "성공" : "실패"}`);
+  /* 판정 카드를 전원 화면에 작게 공유한다. 로그에도 그대로 남는다. */
+  state.checkSeq = (state.checkSeq || 0) + 1;
+  if (!state.checkEvents)
+    state.checkEvents = [];
+  state.checkEvents.push({ seq: state.checkSeq, seat, name: p.name,
+    kind: kind || "barrel",
+    cards: flips.map((c) => ({ suit: c.suit, rank: c.rank })), ok });
+  state.checkEvents = state.checkEvents.slice(-8);
   return ok;
 }
 var suitLabel = (s) => ({ spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" })[s];
@@ -4029,7 +4226,7 @@ function processStartStep(state) {
       log(state, `${p.name} 다이너마이트 판정!`);
       /* 유리한 쪽(안 터지는 카드)을 good으로 넘긴다. 럭키 듀크가
          2장 중 안 터지는 쪽을 고를 수 있어야 한다. */
-      const safe = flipCheck(state, seat, (c) => !(c.suit === "spades" && c.rank >= 2 && c.rank <= 9));
+      const safe = flipCheck(state, seat, (c) => !(c.suit === "spades" && c.rank >= 2 && c.rank <= 9), "dynamite");
       p.inPlay = p.inPlay.filter((c) => c.id !== dyn.id);
       if (!safe) {
         state.discard.push(dyn);
@@ -4058,7 +4255,7 @@ function processStartStep(state) {
     const jail = p.inPlay.find((c) => c.kind === "jail");
     if (jail) {
       log(state, `${p.name} 감옥 탈출 판정!`);
-      const escaped = flipCheck(state, seat, (c) => c.suit === "hearts");
+      const escaped = flipCheck(state, seat, (c) => c.suit === "hearts", "jail");
       p.inPlay = p.inPlay.filter((c) => c.id !== jail.id);
       state.discard.push(jail);
       if (!escaped) {
@@ -4179,7 +4376,7 @@ function barrelSave(state, target) {
   const tp = playerAt(state, target);
   const barrels = tp.inPlay.filter((c) => c.kind === "barrel").length + (tp.characterId === "jourdonnais" ? 1 : 0);
   for (let i = 0;i < barrels; i++) {
-    if (flipCheck(state, target, (c) => c.suit === "hearts"))
+    if (flipCheck(state, target, (c) => c.suit === "hearts", "barrel"))
       return true;
   }
   return false;
@@ -5226,6 +5423,7 @@ function buildView(meSeat){
       kitCards:(pd.type==="drawChoice"&&pd.seat===meSeat)?pd.kitCards:[],
       responder:pendingSeat(pd)}:null,
     playable:meSeat>=0?playableOptions(state,meSeat):[],
+    checkEvents:state.checkEvents?state.checkEvents.slice(-8):[],
     log:state.log.slice(-60),
     fullLog:state.log.slice(-300),
     winner:state.winner,winnerSeats:state.winnerSeats,
@@ -6334,6 +6532,23 @@ function validateView(v){
     for(var q=0;q<pd.kitCards.length;q++)
       if(!validCardObj(pd.kitCards[q])) return false;
   }
+  if(v.checkEvents!==null&&v.checkEvents!==undefined){
+    if(!Array.isArray(v.checkEvents)||v.checkEvents.length>8) return false;
+    for(var ce=0;ce<v.checkEvents.length;ce++){
+      var ev=v.checkEvents[ce];
+      if(!isPlainObject(ev)||!validInt(ev.seq,0,1000000)||
+         !validInt(ev.seat,0,6)||typeof ev.name!=="string"||ev.name.length>32||
+         ["barrel","jail","dynamite"].indexOf(ev.kind)<0||
+         typeof ev.ok!=="boolean"||!Array.isArray(ev.cards)||
+         ev.cards.length<1||ev.cards.length>2) return false;
+      for(var cc=0;cc<ev.cards.length;cc++){
+        var fc=ev.cards[cc];
+        if(!isPlainObject(fc)||
+           ["spades","hearts","diamonds","clubs"].indexOf(fc.suit)<0||
+           !validInt(fc.rank,1,13)) return false;
+      }
+    }
+  }
   if(v.waitPrompt!==null&&v.waitPrompt!==undefined){
     var wp=v.waitPrompt;
     if(!isPlainObject(wp)||!validInt(wp.seat,0,6)||
@@ -7253,19 +7468,30 @@ function seatPos(seat){
   var n=Math.max(1,view.players.length);
   var anchor=view.meSeat>=0?view.meSeat:0;
   var rel=(seat-anchor+n)%n;
-  var angle=Math.PI/2+(rel*2*Math.PI)/n;
-  var rx=43,ry=37,cy=50;
   var wrap=$("table-wrap");
   var W=wrap?wrap.clientWidth:0, H=wrap?wrap.clientHeight:0;
+  var compact=H>0&&H<=300;
+  /* 자리 카드 절반 크기. 장비 레일은 테이블 안쪽으로 붙으므로
+     자리 너비만큼만 여유를 잡아 둘레 가장자리까지 벌린다. */
+  var halfW=compact?(n<=5?54:n===6?46:42):(n<=5?66:n===6?58:54);
+  var halfH=compact?(n<=5?52:n===6?42:40):(n<=5?78:n===6?72:68);
+  if(n>=6&&W>0&&H>0){
+    /* 6·7명: 사각형 둘레. 모서리까지 써서 자리 간격을 벌린다. */
+    var left=(halfW+3)/W*100, right=100-left;
+    var top=(halfH+15)/H*100, bottom=100-(halfH+5)/H*100;
+    var sideTop=top+(bottom-top)*0.16, sideBot=top+(bottom-top)*0.84;
+    var slots=n===6
+      ? [[50,bottom],[left,sideBot],[left,sideTop],[50,top],
+         [right,sideTop],[right,sideBot]]
+      : [[50,bottom],[left,sideBot],[left,sideTop],[31,top],[69,top],
+         [right,sideTop],[right,sideBot]];
+    var slot=slots[rel]||[50,50];
+    return {x:slot[0],y:slot[1]};
+  }
+  /* 5명 이하: 타원 둘레를 가장자리까지 넓게 */
+  var angle=Math.PI/2+(rel*2*Math.PI)/n;
+  var rx=45,ry=38,cy=50;
   if(W>0&&H>0){
-    /* 자리 카드 + 옆 장비 레일이 구역 밖으로 나가지 않게 타원을 줄인다.
-       자리 높이는 CSS에서 상한을 둬 장비가 붙어도 길어지지 않는다. */
-    var compact=H<=300;
-    /* 인원이 적으면 자리를 키우므로(아래 CSS) 타원 여유도 같이 잡는다 */
-    /* 장비 레일은 테이블 안쪽으로 붙으므로 자리 너비만큼만 여유를 잡아
-       자리들을 타원 둘레 가장자리까지 넓게 벌린다. */
-    var halfW=compact?(n<=5?58:n===6?55:52):(n<=5?74:n===6?70:66);
-    var halfH=compact?(n<=5?52:n===6?48:45):(n<=5?84:n===6?80:76);
     var maxCos=0,minSin=0,maxSin=0;
     for(var i=0;i<n;i++){
       var a=Math.PI/2+(i*2*Math.PI)/n;
@@ -7273,8 +7499,8 @@ function seatPos(seat){
       minSin=Math.min(minSin,Math.sin(a));
       maxSin=Math.max(maxSin,Math.sin(a));
     }
-    if(maxCos>0) rx=Math.min(rx,Math.max(26,(50-(halfW+4)/W*100)/maxCos));
-    var topLim=minSin<0?(50-(halfH+10)/H*100)/(-minSin):ry;
+    if(maxCos>0) rx=Math.min(rx,Math.max(26,(50-(halfW+2)/W*100)/maxCos));
+    var topLim=minSin<0?(50-(halfH+14)/H*100)/(-minSin):ry;
     var botLim=maxSin>0?(50-(halfH+4)/H*100)/maxSin:ry;
     ry=Math.max(18,Math.min(ry,topLim,botLim));
   }
@@ -7285,6 +7511,8 @@ var seatResizeTimer=null;
 window.addEventListener("resize",function(){
   if(seatResizeTimer) clearTimeout(seatResizeTimer);
   seatResizeTimer=setTimeout(function(){
+    fitDescZone();
+    hideItemTip();
     if(view&&view.status!=="lobby") renderTable();
   },120);
 });
@@ -7441,6 +7669,34 @@ function setDescZone(html){
   if(logEl) logEl.innerHTML=html;
   ev.hidden=false;
 }
+/* 상단 안내창이 깃허브 등 버튼을 가리지 않게, 실제 버튼 위치를 재서
+   버튼 사이 빈 칸에만 안내창을 둔다. */
+function fitDescZone(){
+  var zone=$("event-line");
+  if(!zone||!window.getComputedStyle) return;
+  if(getComputedStyle(zone).position!=="absolute"){
+    zone.style.left=""; zone.style.right=""; return;
+  }
+  var bar=document.querySelector(".topbar"), room=$("room");
+  if(!bar||!room) return;
+  var spacer=bar.querySelector(".top-spacer");
+  var leftEnd=0, rightStart=room.clientWidth, seenSpacer=false;
+  Array.prototype.forEach.call(bar.children,function(el){
+    if(el===spacer){ seenSpacer=true; return; }
+    if(el.hidden||el.offsetWidth===0) return;
+    if(!seenSpacer) leftEnd=Math.max(leftEnd,el.offsetLeft+el.offsetWidth);
+    else rightStart=Math.min(rightStart,el.offsetLeft);
+  });
+  if(leftEnd>0) zone.style.left=(leftEnd+8)+"px";
+  if(rightStart<room.clientWidth)
+    zone.style.right=(room.clientWidth-rightStart+8)+"px";
+}
+/* 아래 설명이 위 차례 안내와 같은 말이면 비워둔다 */
+function isDuplicateTurnDesc(statusText,lastLog){
+  if(!lastLog) return false;
+  /* "— ○○의 차례 —" 줄은 위 상태 안내가 이미 말해주므로 비워둔다 */
+  return /^—\s*.+?의 차례\s*—$/.test(lastLog.trim());
+}
 function render(){
   if(!view) return;
   updateConnChip();
@@ -7454,8 +7710,11 @@ function render(){
   var ev=$("event-line");
   ev.classList.remove("notice-flash");
   if(view.status!=="lobby"){
-    setDescZone(lastLog?esc(lastLog):"카드를 누르면 설명이 여기 떠");
+    setDescZone(isDuplicateTurnDesc(st.text,lastLog)?"":
+      (lastLog?esc(lastLog):"카드를 누르면 설명이 여기 떠"));
   }else ev.hidden=true;
+  fitDescZone();
+  processCheckEvents();
   if(view.status==="lobby"){
     $("lobby").hidden=false; $("table-wrap").hidden=true; $("my-area").hidden=true; $("event-float").hidden=true; $("event-reopen").hidden=true;
     renderLobby();
@@ -7576,8 +7835,6 @@ function renderTable(){
     if(view.pending&&view.pending.responder===p.seat) cls+=" responder";
     if(targets.indexOf(p.seat)>=0) cls+=" targetable";
     html+='<div class="'+cls+'" style="left:'+pos.x+'%;top:'+pos.y+'%">';
-    if(bubble&&bubble.seat===p.seat&&p.alive)
-      html+='<div class="bubble'+(pos.y<32?" below":"")+(bubble.text.length>16?" long":"")+'" aria-hidden="true">'+esc(bubble.text)+'</div>';
     if(view.status==="playing"&&view.pending&&view.pending.responder===p.seat)
       html+='<span class="turn-tag respond-tag">★ 응답!</span>';
     else if(view.status==="playing"&&view.current===p.seat)
@@ -7604,32 +7861,53 @@ function renderTable(){
        화면 밖으로 잘리지 않게 한다. (flip 클래스) */
     if(p.inPlay.length){
       html+='<div class="equip-rail">'+p.inPlay.map(function(c){
-        return '<button type="button" data-equip-seat="'+p.seat+'" title="'+
+        return '<button type="button" data-equip-seat="'+p.seat+
+          '" data-equip-card="'+c.id+'" title="'+
           esc(cardName(c.kind))+" — "+esc(CARD_DEFS[c.kind].desc)+'">'+
           cardIconHtml(c.kind)+"<span>"+esc(cardName(c.kind))+"</span></button>";
       }).join("")+'</div>';
     }
     html+='</div>';
   });
+  if(bubble){
+    var bp=view.players.filter(function(q){return q.seat===bubble.seat;})[0];
+    if(bp&&bp.alive){
+      var bpos=seatPos(bp.seat);
+      var bx=Math.min(78,Math.max(22,bpos.x));
+      var bBelow=bpos.y<34;
+      html+='<div class="bubble bubble-float'+(bBelow?" below":"")+
+        '" style="left:'+bx+'%;top:calc('+bpos.y+'% '+
+        (bBelow?"+ 58px":"- 58px")+')" aria-hidden="true">'+
+        esc(bubble.text)+'</div>';
+    }
+  }
   $("seats").innerHTML=html;
   Array.prototype.forEach.call(document.querySelectorAll(".seat-card"),function(b){
     b.onclick=function(){ onSeat(Number(b.dataset.seat)); };
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-equip-seat]"),function(b){
-    b.onclick=function(){ showInspect(Number(b.dataset.equipSeat)); };
+    b.onclick=function(){
+      var owner=view.players.filter(function(q){
+        return q.seat===Number(b.dataset.equipSeat); })[0];
+      var card=owner?owner.inPlay.filter(function(c){
+        return c.id===Number(b.dataset.equipCard); })[0]:null;
+      if(card) showItemTip(card,b);
+    };
   });
   var piles='<div class="pile"><img src="data:image/webp;base64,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" alt="덱" /><span class="pile-label">덱 '+view.deckCount+'</span></div>';
   if(view.discardTop){
     var dc=view.discardTop, meta=CARD_META[dc.kind];
+    var dcName=cardName(dc.kind);
+    var dcFs=dcName.length>5?7.5:dcName.length>4?8.5:dcName.length>3?9.5:11;
     piles+='<div class="pile"><button type="button" class="pile-btn" id="discard-pile" '+
-      'aria-label="버린 카드 '+esc(cardName(dc.kind))+' 크게 보기" title="눌러서 크게 보기">'+
+      'aria-label="버린 카드 '+esc(dcName)+' 설명 보기" title="눌러서 설명 보기">'+
       '<span class="discard-card'+(meta.blue?" blue":"")+'">'+
-      cardIconHtml(dc.kind,"dc-icon")+'<span class="dc-name">'+esc(cardName(dc.kind))+'</span></span>'+
+      cardIconHtml(dc.kind,"dc-icon")+'<span class="dc-name" style="font-size:'+dcFs+'px">'+esc(dcName)+'</span></span>'+
       '<span class="pile-label">버린 카드 '+wcHtml(29,"wc-sm")+'</span></button></div>';
   }
   $("center-piles").innerHTML=piles;
   var discardPile=$("discard-pile");
-  if(discardPile) discardPile.onclick=function(){ if(view.discardTop) showBigCard(view.discardTop); };
+  if(discardPile) discardPile.onclick=function(){ if(view.discardTop) showItemTip(view.discardTop,discardPile); };
 }
 function onSeat(seat){
   if(selectedCard!==null&&targetableSeats().indexOf(seat)>=0){
@@ -7826,11 +8104,13 @@ function renderMyArea(){
   if(view.status==="finished"&&(mode==="host"||mode==="solo")){
     actionHtml+='<button type="button" class="btn-primary" id="again-btn">한 판 더 (같은 멤버)</button>';
   }
-  html+='<div class="action-row">'+(actionHtml||
-    '<span class="hand-hint"><span>'+(isMobileHand()?"카드 눌러 설명 보기":"카드 ? 눌러 설명 보기")+
-    '</span><span>자리 눌러 정보·의심 메모</span></span>')+'</div>';
+  html+='<div class="action-row">'+actionHtml+'</div>';
   html+='</div>';
+  var prevHand=$("hand");
+  var handScroll=prevHand?prevHand.scrollTop:0;
   $("my-area").innerHTML=html;
+  var newHand=$("hand");
+  if(newHand&&handScroll) newHand.scrollTop=handScroll;
   var floatEl=$("event-float");
   if(floatParts.length){
     var sig=floatParts.join("").replace(/[0-9]+/g,"");
@@ -7943,7 +8223,7 @@ function bindMyArea(me,myTurn,discardMode,excess){
   Array.prototype.forEach.call(document.querySelectorAll(".equip-chip[data-card]"),function(el){
     el.onclick=function(){
       var card=me.inPlay.filter(function(c){return c.id===Number(el.dataset.card);})[0];
-      if(card) showBigCard(card);
+      if(card) showItemTip(card,el);
     };
   });
   function on(id,fn){ var el=$(id); if(el) el.onclick=fn; }
@@ -8052,7 +8332,7 @@ document.addEventListener("click",function(e){
   var help=e.target.closest?e.target.closest(".card-help"):null;
   if(help){
     e.preventDefault(); e.stopPropagation();
-    showBigCard({kind:help.dataset.kind,suit:help.dataset.suit,rank:Number(help.dataset.rank)});
+    showItemTip({kind:help.dataset.kind,suit:help.dataset.suit,rank:Number(help.dataset.rank)},help);
     return;
   }
   if(e.target.closest&&e.target.closest("[data-close-modal]")){
@@ -8071,7 +8351,8 @@ $("event-reopen").onclick=function(){
 };
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
-    if(!$("modal-back").hidden) hideModal();
+    if(!$("item-tip").hidden) hideItemTip();
+    else if(!$("modal-back").hidden) hideModal();
     else if(chatOpen) toggleChat(false);
     return;
   }
@@ -8110,6 +8391,129 @@ function showBigCard(card){
     '<span>'+suitLabel(card.suit)+rankLabel(card.rank)+'</span>'+
     '<span class="hint">'+esc(CARD_DEFS[card.kind].desc)+'</span></div>'+
     '<div class="action-row"><button type="button" class="btn-secondary" data-close-modal>닫기</button></div>',true);
+}
+/* 아이템 설명은 큰 모달 대신 아이템 근처에 작게 띄운다 */
+function showItemTip(card,anchor){
+  var tip=$("item-tip");
+  if(!tip||!card) return;
+  var meta=CARD_META[card.kind];
+  var red=(card.suit==="hearts"||card.suit==="diamonds");
+  tip.innerHTML='<button type="button" class="tip-x" aria-label="설명 닫기">✕</button>'+
+    '<div class="tip-head">'+cardIconHtml(card.kind,"tip-icon")+
+    '<div><b>'+esc(cardName(card.kind))+'</b>'+
+    '<span class="tip-suit'+(red?" red":"")+'">'+
+    suitLabel(card.suit)+rankLabel(card.rank)+'</span></div></div>'+
+    '<p class="tip-desc">'+esc(CARD_DEFS[card.kind].desc)+'</p>';
+  tip.classList.toggle("blue",!!meta.blue);
+  tip.hidden=false;
+  var tw=tip.offsetWidth, th=tip.offsetHeight;
+  var app=$("app");
+  var bounds=app&&app.getBoundingClientRect?app.getBoundingClientRect():null;
+  var minX=8, minY=8, maxX=window.innerWidth-8, maxY=window.innerHeight-8;
+  if(bounds&&bounds.width>tw+16&&bounds.height>th+16){
+    minX=Math.max(minX,bounds.left+8);
+    minY=Math.max(minY,bounds.top+8);
+    maxX=Math.min(maxX,bounds.right-8);
+    maxY=Math.min(maxY,bounds.bottom-8);
+  }
+  var x=(minX+maxX-tw)/2, y=(minY+maxY-th)/2;
+  if(anchor&&anchor.getBoundingClientRect){
+    var r=anchor.getBoundingClientRect();
+    x=r.right+8;
+    if(x+tw>maxX) x=r.left-tw-8;
+    if(x<minX) x=Math.max(minX,Math.min(maxX-tw,r.left));
+    y=r.top+r.height/2-th/2;
+    y=Math.max(minY,Math.min(maxY-th,y));
+  }
+  tip.style.left=x+"px";
+  tip.style.top=y+"px";
+  tip.querySelector(".tip-x").onclick=hideItemTip;
+}
+function hideItemTip(){
+  var tip=$("item-tip");
+  if(tip) tip.hidden=true;
+}
+document.addEventListener("click",function(e){
+  var tip=$("item-tip");
+  if(!tip||tip.hidden||!e.target.closest) return;
+  if(e.target.closest("#item-tip")) return;
+  if(e.target.closest("[data-equip-seat],.equip-chip[data-card],.card-help,#discard-pile")) return;
+  hideItemTip();
+});
+/* 손패 위에서 마우스 휠로도 스크롤 (폰은 스와이프) */
+document.addEventListener("wheel",function(e){
+  if(!e.target.closest||!e.target.closest(".my-handbox")) return;
+  var hand=$("hand");
+  if(!hand) return;
+  var unit=e.deltaMode===1?16:1;
+  if(hand.scrollHeight>hand.clientHeight+2){
+    var before=hand.scrollTop;
+    hand.scrollTop=before+e.deltaY*unit;
+    if(hand.scrollTop!==before) e.preventDefault();
+  }else if(hand.scrollWidth>hand.clientWidth+2){
+    var beforeX=hand.scrollLeft;
+    hand.scrollLeft=beforeX+(e.deltaY+e.deltaX)*unit;
+    if(hand.scrollLeft!==beforeX) e.preventDefault();
+  }
+},{passive:false});
+/* 감옥·술통·다이너마이트 판정을 전원 화면 가운데 작게 공유한다.
+   판정 카드는 뒤집히고 성공/실패가 잠깐 뜬다. 로그에도 남는다. */
+var checkSeenSeq=null, checkSeenGame=null, checkQueue=[],
+  checkShowing=false, checkTimer=null;
+function processCheckEvents(){
+  if(!view) return;
+  var evs=view.checkEvents||[];
+  if(checkSeenGame!==view.gameSeq||checkSeenSeq===null){
+    checkSeenGame=view.gameSeq;
+    checkSeenSeq=evs.length?evs[evs.length-1].seq:0;
+    checkQueue=[];
+    return;
+  }
+  evs.forEach(function(ev){
+    if(ev.seq>checkSeenSeq){ checkSeenSeq=ev.seq; checkQueue.push(ev); }
+  });
+  if(checkQueue.length>2) checkQueue=checkQueue.slice(-2);
+  showNextCheck();
+}
+function checkCardGood(kind,c){
+  if(kind==="dynamite")
+    return !(c.suit==="spades"&&c.rank>=2&&c.rank<=9);
+  return c.suit==="hearts";
+}
+function showNextCheck(){
+  if(checkShowing||!checkQueue.length) return;
+  var el=$("check-float");
+  if(!el){ checkQueue=[]; return; }
+  var ev=checkQueue.shift();
+  checkShowing=true;
+  var kindLabel={barrel:"술통",jail:"감옥",dynamite:"다이너마이트"}[ev.kind]||"판정";
+  var sub=ev.kind==="barrel"?(ev.ok?"뱅! 회피":"못 피했어"):
+    ev.kind==="jail"?(ev.ok?"탈출!":"갇혔어 · 차례 건너뜀"):
+    (ev.ok?"안 터졌어":"폭발! 체력 -3");
+  var picked=-1;
+  ev.cards.forEach(function(c,i){
+    if(picked<0&&checkCardGood(ev.kind,c)) picked=i;
+  });
+  el.innerHTML='<div class="check-label">'+esc(ev.name)+" · "+kindLabel+' 판정</div>'+
+    '<div class="check-cards">'+ev.cards.map(function(c,i){
+      var red=(c.suit==="hearts"||c.suit==="diamonds");
+      return '<span class="check-card'+(red?" red":"")+
+        (i===picked&&ev.cards.length>1?" picked":"")+'"><b>'+
+        suitLabel(c.suit)+rankLabel(c.rank)+'</b><small>'+kindLabel+'</small></span>';
+    }).join("")+'</div>'+
+    '<div class="check-result '+(ev.ok?"ok":"bad")+'">'+
+    (ev.ok?"성공":"실패")+" · "+sub+'</div>';
+  el.hidden=false;
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+  clearTimeout(checkTimer);
+  checkTimer=setTimeout(function(){
+    el.hidden=true;
+    el.classList.remove("show");
+    checkShowing=false;
+    showNextCheck();
+  },1350);
 }
 function showEquipChoice(cardId,targetSeat,target){
   var html='<h2>'+esc(target.name)+'의 어떤 카드를 노릴까?</h2>'+
