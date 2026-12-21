@@ -3065,7 +3065,8 @@ function flipCheck(state, seat, good) {
   const flips = drawCards(state, p.characterId === "lucky" ? 2 : 1);
   flips.forEach((c) => state.discard.push(c));
   const label = flips.map((c) => `${suitLabel(c.suit)}${rankLabel(c.rank)}`).join(", ");
-  const ok = flips.some(good);
+  /* Lucky Duke may choose the better of two cards; ordinary characters use their sole flip. */
+  const ok = p.characterId === "lucky" ? flips.some(good) : good(flips[0]);
   log(state, `${p.name} 판정: ${label} ${ok ? "성공" : "실패"}`);
   return ok;
 }
@@ -4275,8 +4276,7 @@ function buildView(meSeat){
   var waitPrompt=null;
   if(state.waitPrompt){
     var idleSeat=state.waitPrompt.seat;
-    var canDecide=meSeat>=0 && meSeat!==idleSeat && me && me.kind==="human" &&
-      (host && host.seat!==idleSeat ? meSeat===host.seat : true);
+    var canDecide=!!(host && meSeat===host.seat && me && me.kind==="human" && meSeat!==idleSeat);
     waitPrompt={seat:idleSeat,name:state.players[idleSeat]?state.players[idleSeat].name:"",
       canDecide:!!canDecide,endsAt:state.waitPrompt.since+TURN_LIMIT_MS,
       secondsLeft:Math.max(0,Math.ceil((TURN_LIMIT_MS-(now-state.waitPrompt.since))/1000))};
@@ -4449,7 +4449,8 @@ function applyAct(seat,act){
     }
     return;
   }
-  selectedCard=null; discardSel=[]; sidSel=[]; sidMode=false;
+  /* Host-local selection belongs to the host UI; remote guest actions must not clear it. */
+  if(seat===0){ selectedCard=null; discardSel=[]; sidSel=[]; sidMode=false; }
   broadcast();
 }
 function addChat(seat,name,text){
@@ -6757,7 +6758,7 @@ function bindMyArea(me,myTurn,discardMode,excess){
   /* 손패 클릭 (설명은 카드 오른쪽 위 ? 버튼으로만 연다) */
   Array.prototype.forEach.call(document.querySelectorAll("#hand .hcard"),function(el){
     var cardId=Number(el.dataset.card);
-    el.onclick=function(){ onHandCard(cardId,myTurn,discardMode); };
+    el.onclick=function(){ onHandCard(cardId,myTurn,discardMode,excess); };
   });
   /* 잡화점 / 킷 카드 */
   Array.prototype.forEach.call(document.querySelectorAll(".store-cards .hcard"),function(el){
@@ -6821,10 +6822,10 @@ function isMobileHand(){
     (window.matchMedia("(pointer:coarse)").matches||
      window.matchMedia("(max-width:700px)").matches));
 }
-function onHandCard(cardId,myTurn,discardMode){
+function onHandCard(cardId,myTurn,discardMode,excess){
   var mobile=isMobileHand();
   if(discardMode){
-    discardSel=BANGDiscardUI.toggleSelection(discardSel,cardId,view.myHand.length-me.life);
+    discardSel=BANGDiscardUI.toggleSelection(discardSel,cardId,excess);
     peekCard=cardId;
     render(); return;
   }

@@ -83,3 +83,20 @@ test("queueBang needs two misses against Slab and one otherwise",()=>{
   source.characterId="";state.pending=[];
   fn(state,0,1);assert.equal(state.pending[0].needed,1);
 });
+
+test("flipCheck for Lucky Duke succeeds when either chosen flip satisfies condition",()=>{
+  const p=player(0,"sheriff");p.characterId="lucky";
+  const state={players:[p],discard:[],logs:[]};
+  const cards=[{suit:"spades",rank:4},{suit:"hearts",rank:8}];
+  const fn=load("flipCheck",{playerAt:(s,n)=>s.players[n],drawCards:()=>cards,log:(s,m)=>s.logs.push(m),suitLabel:s=>s,rankLabel:r=>String(r)});
+  assert.equal(fn(state,0,c=>c.suit==="hearts"),true);
+  assert.equal(state.discard.length,2);
+});
+test("flipCheck for ordinary character uses its single flip",()=>{
+  const p=player(0,"sheriff");p.characterId="";
+  const state={players:[p],discard:[],logs:[]};
+  const cards=[{suit:"spades",rank:4}];
+  const fn=load("flipCheck",{playerAt:(s,n)=>s.players[n],drawCards:()=>cards,log:(s,m)=>s.logs.push(m),suitLabel:s=>s,rankLabel:r=>String(r)});
+  assert.equal(fn(state,0,c=>c.suit==="hearts"),false);
+  assert.equal(state.discard.length,1);
+});

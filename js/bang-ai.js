@@ -50,7 +50,7 @@
       if (target.role === "sheriff" && aliveCount > 3) score -= 8;
       if (aliveCount <= 3 && target.role === "sheriff") score += 20;
     }
-    if (distance > weaponRange) score -= 100;
+    /* Distance penalty is applied only to actual BANG attacks, not cards such as jail/duel/cat balou. */
     return score;
   }
   function cardKeepValue(card, state, seat, ctx) {
@@ -81,6 +81,7 @@
         for (const targetSeat of opt.targets) {
           const target = player(state, targetSeat, ctx);
           let score = 28 + threatScore(state, seat, targetSeat, ctx);
+          if (ctx.distance(state, seat, targetSeat) > ctx.weaponRange(p)) score -= 100;
           if (p.life <= 2 && target.life > 1) score -= 3;
           if (target.life === 1 && !isAlly(p, target, aliveCount)) score += 10;
           moves.push({cardId:opt.cardId,targetSeat,targetCardId:null,score});
@@ -125,7 +126,7 @@
             const gear=tp.inPlay.reduce((n,c)=>n+(["barrel","mustang","scope","volcanic","winchester"].includes(c.kind)?1:0),0);
             const targetCard=[...tp.inPlay].sort((a,b)=>cardKeepValue(b,state,t,ctx)-cardKeepValue(a,state,t,ctx))[0];
             const score=25+threat*1.4+Math.min(16,gear*5)+(tp.hand.length?5:0);
-            add(score,t,targetCard && kind==="panic"?targetCard.id:null);
+            add(score,t,targetCard?targetCard.id:null);
           }
           break;
         case "duel":
@@ -151,7 +152,7 @@
     if (!moves.length) return null;
     moves.sort((a,b)=>b.score-a.score);
     const best=moves[0];
-    const threshold=diff==="easy"?32:diff==="normal"?42:48;
+    const threshold=diff==="easy"?24:diff==="normal"?32:38;
     if(best.score<threshold) return null;
     if(diff==="easy" && Math.random()<0.22) return moves[Math.floor(Math.random()*moves.length)];
     if(diff==="normal") best.score += Math.random()*2;
