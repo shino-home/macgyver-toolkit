@@ -5923,7 +5923,7 @@ function onHostPeerMessage(peer,data){
 function guestHello(peer,data){
   var name=String(data.name||"손님").trim().slice(0,12)||"손님";
   var hash=hashToken(data.from);
-  var duplicateName=state.players.some(function(p){return p.kind==="human"&&p.name.toLowerCase()===name.toLowerCase()&&p.tokenHash!==hash;});
+  var duplicateName=state.players.some(function(p){return p.kind==="human"&&p.name.toLowerCase()===name.toLowerCase()&&p.tokenHash!==hash&&connectedSeats[p.seat];});
   if(duplicateName){ sendPeerMessage(peer,{t:"reject",joinNonce:data.joinNonce||null,text:"이미 사용 중인 이름이야. 기존 플레이어는 재접속 토큰으로 복귀해줘."}); setTimeout(function(){disposePeer(peer);},600); return; }
   var seat=-1, i, p;
   for(i=0;i<state.players.length;i++){
@@ -6083,7 +6083,7 @@ function hostStart(){
   if(mode==="host"){
     var disconnected=state.players.filter(function(p){return p.kind==="human"&&!p.isHost&&!connectedSeats[p.seat];});
     if(disconnected.length&&!window.confirm("연결이 끊긴 플레이어가 있어: "+disconnected.map(function(p){return p.name;}).join(", ")+"\\n이 상태로 시작할까?")) return;
-    Object.keys(guestConns).forEach(function(k){var peer=guestConns[k];if(peer.seat<0&&peer.guestName){var n=peer.guestName;if(!state.players.some(function(p){return p.kind==="human"&&p.name.toLowerCase()===n.toLowerCase();})&&state.players.filter(function(p){return p.kind==="human";}).length<7){var seat=state.players.length;state.players.push(newPlayer(seat,n,false,k));peer.seat=seat;connectedSeats[seat]=true;}}});
+    Object.keys(guestConns).forEach(function(k){var peer=guestConns[k];if(peer.seat<0&&peer.guestName){var n=peer.guestName;if(!state.players.some(function(p){return p.kind==="human"&&p.name.toLowerCase()===n.toLowerCase();})&&state.players.filter(function(p){return p.kind==="human";}).length<7){var seat=state.players.filter(function(p){return p.kind==="human";}).length;state.players.push(newPlayer(state.players.length,n,false,k));peer.seat=seat;connectedSeats[seat]=true;}}});
   }
   finishedShown=false; prevLog=[]; prevLife={};
   startGame(state);
