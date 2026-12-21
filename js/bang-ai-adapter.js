@@ -20,9 +20,9 @@
     };
   }
   window.aiChooseMove = function(state, seat){
-    return window.BangAI.chooseMove(state, seat, context());
+    return window.BangAI.chooseMove(window.BangAI.publicState(state, seat), seat, context());
   };
   window.aiDiscard = function(state, seat){
-    return discardDown(state, seat, window.BangAI.chooseDiscard(state, seat, context()));
+    return discardDown(state, seat, window.BangAI.chooseDiscard(window.BangAI.publicState(state, seat), seat, context()));
   };
 })();
