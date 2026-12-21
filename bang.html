@@ -2792,6 +2792,7 @@ html.forced-landscape .room-code-big{font-size:40px}
 })();
 </script>
 
+<script src="js/bang-ui-state.js"></script>
 <script src="js/bang-ai.js"></script>
 <script>
 "use strict";
@@ -4425,7 +4426,8 @@ function applyAct(seat,act){
     if(p&&p.aiControl){ p.aiControl=false; log(state,p.name+"이(가) 자리로 돌아왔습니다."); }
   }
   else if(act.type==="waitDecision"){
-    if(state.waitPrompt && seat!==state.waitPrompt.seat){
+    var hostSeat=state.players.filter(function(p){return p.isHost;})[0];
+    if(BANGUIState.canHostDecide(!!hostSeat,hostSeat?hostSeat.seat:-1,seat) && state.waitPrompt && seat!==state.waitPrompt.seat){
       var idle=state.players[state.waitPrompt.seat];
       if(act.choice==="ai"&&idle){
         idle.aiControl=true;
@@ -7864,11 +7866,12 @@ function renderChat(){
   badge.textContent=unread>9?"9+":String(unread);
   $("chat-fab").setAttribute("aria-label",chatOpen?"채팅 닫기":
     "채팅 열기"+(unread>0?", 안 읽은 메시지 "+unread+"개":""));
+  var wasNearBottom=BANGUIState.shouldAutoScroll(list.scrollTop,list.clientHeight,list.scrollHeight,48);
   list.innerHTML=view.chat.length?view.chat.map(function(m){
     if(m.seat<0) return '<p class="msg" style="color:#8a6a42;font-weight:700">'+esc(m.text)+'</p>';
     return '<p class="msg'+(m.seat===view.meSeat?" mine":"")+'"><b>'+esc(m.name)+'</b> '+esc(m.text)+'</p>';
   }).join(""):'<p class="hint">첫 메시지를 남겨봐. 블러핑도 전략이야.</p>';
-  list.scrollTop=list.scrollHeight;
+  if(wasNearBottom) list.scrollTop=list.scrollHeight;
 }
 function toggleChat(open){
   chatOpen=open;
