@@ -61,9 +61,10 @@ test("discardDown rejects wrong discard count without changing hand",()=>{
   assert.equal(p.hand.length,3);assert.equal(state.discard.length,0);
 });
 test("discardDown rejects duplicate card ids and does not duplicate a discard",()=>{
-  const p=player(0,"sheriff");p.hand=[{id:1,kind:"bang"},{id:2,kind:"beer"},{id:3,kind:"missed"}];
+  const p=player(0,"sheriff",1);p.hand=[{id:1,kind:"bang"},{id:2,kind:"beer"},{id:3,kind:"missed"}];
   const state={current:0,phase:"discard",players:[p],discard:[]};
   const fn=load("discardDown",{playerAt:(s,n)=>s.players[n],checkSuzy:()=>{},nextTurn:()=>{},log:()=>{}});
+  assert.equal(p.hand.length-p.life,2,"player must actually need to discard two cards");
   assert.match(fn(state,0,[1,1]),/중복해서 버릴 수 없습니다/);
   assert.equal(p.hand.length,3);assert.equal(state.discard.length,0);
 });
