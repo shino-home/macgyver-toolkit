@@ -3150,6 +3150,7 @@ if(typeof module!=="undefined"&&module.exports) module.exports={shouldAutoScroll
   }
   function chooseDiscard(state, seat, ctx) {
     const p=player(state,seat,ctx), excess=p.hand.length-p.life;
+    if(excess<=0) return [];
     return [...p.hand].sort((a,b)=>cardKeepValue(a,state,seat,ctx)-cardKeepValue(b,state,seat,ctx))
       .slice(0,excess).map(c=>c.id);
   }
@@ -3554,6 +3555,8 @@ function pendingSeat(pd) {
       return pd.seat;
     case "store":
       return pd.picker;
+    default:
+      return pd.seat ?? pd.target ?? pd.picker ?? null;
   }
 }
 function decisionSeatOf(state) {
@@ -3602,6 +3605,12 @@ function settle(state) {
       break;
     if (state.phase === "start" && state.startStep) {
       processStartStep(state);
+      continue;
+    }
+    if (state.phase === "start" && !state.startStep && playerAt(state, state.current).alive) {
+      /* 시작 단계 표시가 비어 있으면 뽑기 단계부터 이어간다.
+         그대로 두면 차례가 시작 단계에서 멈춘 채 진행되지 않는다. */
+      state.startStep = "draw";
       continue;
     }
     if (!playerAt(state, state.current).alive) {
@@ -3841,8 +3850,12 @@ function playCard(state, seat, cardId, targetSeat, targetCardId) {
     const startIdx = alive.indexOf(seat);
     const order = [...alive.slice(startIdx), ...alive.slice(0, startIdx)];
     const cards = drawCards(state, alive.length);
-    log(state, `${p.name} 잡화점! 전원이 1장씩 고릅니다.`);
-    state.pending.push({ type: "store", cards, picker: order[0], queue: order.slice(1) });
+    if (cards.length === 0) {
+      log(state, `${p.name} 잡화점! 가져갈 카드가 없습니다.`);
+    } else {
+      log(state, `${p.name} 잡화점! 전원이 1장씩 고릅니다.`);
+      state.pending.push({ type: "store", cards, picker: order[0], queue: order.slice(1) });
+    }
   } else if (kind === "indians") {
     state.discard.push(card);
     log(state, `${p.name} 인디언! 전원 뱅!을 버리거나 체력 -1`);
@@ -3974,13 +3987,21 @@ function storePick(state, seat, cardId) {
   const pd = state.pending[0];
   if (!pd || pd.type !== "store" || pd.picker !== seat)
     return "지금 고를 차례가 아닙니다.";
+  if (pd.cards.length === 0) {
+    state.pending.shift();
+    settle(state);
+    touchDecision(state);
+    return null;
+  }
   const idx = pd.cards.findIndex((c) => c.id === cardId);
   if (idx < 0)
     return "없는 카드입니다.";
   const card = pd.cards.splice(idx, 1)[0];
   playerAt(state, seat).hand.push(card);
   log(state, `${playerAt(state, seat).name} 잡화점에서 ${CARD_DEFS[card.kind].name}을(를) 가져갑니다.`);
-  const next = pd.queue.shift();
+  let next = pd.queue.shift();
+  while (next !== undefined && !playerAt(state, next).alive)
+    next = pd.queue.shift();
   if (next === undefined || pd.cards.length === 0) {
     state.discard.push(...pd.cards);
     state.pending.shift();
@@ -4017,15 +4038,18 @@ function drawChoice(state, seat, choice) {
     }
   } else {
     const keepIds = choice.kitKeepIds ?? [];
-    if (keepIds.length !== 2)
-      return "2장을 골라주세요.";
+    /* 덱과 버린 더미를 합쳐도 3장이 안 되면 있는 만큼만 고른다.
+       2장을 강제하면 고를 카드가 모자랄 때 차례가 영원히 멈춘다. */
+    const keepCount = Math.min(2, pd.kitCards.length);
+    if (keepIds.length !== keepCount)
+      return `${keepCount}장을 골라주세요.`;
     const keep = pd.kitCards.filter((c) => keepIds.includes(c.id));
-    if (keep.length !== 2)
-      return "2장을 골라주세요.";
+    if (keep.length !== keepCount)
+      return `${keepCount}장을 골라주세요.`;
     const rest = pd.kitCards.filter((c) => !keepIds.includes(c.id));
     p.hand.push(...keep);
     state.deck.push(...rest);
-    log(state, `${p.name}(킷 칼슨) 3장 중 2장을 골랐습니다.`);
+    log(state, `${p.name}(킷 칼슨) ${pd.kitCards.length}장 중 ${keepCount}장을 골랐습니다.`);
   }
   state.pending.shift();
   settle(state);
@@ -4072,6 +4096,14 @@ function discardDown(state, seat, cardIds) {
     return "지금 버릴 차례가 아닙니다.";
   const p = playerAt(state, seat);
   const excess = p.hand.length - p.life;
+  if (excess <= 0) {
+    /* 버릴 카드가 없으면 그대로 차례를 넘긴다. */
+    if (cardIds.length !== 0)
+      return "버릴 카드가 없습니다.";
+    checkSuzy(state);
+    nextTurn(state);
+    return null;
+  }
   if (cardIds.length !== excess)
     return `${excess}장을 버려야 합니다.`;
   if (new Set(cardIds).size !== cardIds.length)
@@ -4147,27 +4179,24 @@ function aiRespond(state, seat) {
   const missedKinds = p.characterId === "janet" ? ["missed", "bang"] : ["missed"];
   if (pd.type === "store") {
     const best = [...pd.cards].sort((a, b) => cardValue(b.kind) - cardValue(a.kind))[0];
-    storePick(state, seat, best.id);
-    return;
+    return storePick(state, seat, best ? best.id : null);
   }
   if (pd.type === "drawChoice") {
     if (pd.mode === "jesse") {
       const targets = alivePlayers(state).filter((q) => q.seat !== seat && q.hand.length > 0);
       const best = targets.sort((a, b) => hostility(state, seat, b.seat) - hostility(state, seat, a.seat))[0];
-      drawChoice(state, seat, { fromSeat: diff === "easy" ? null : best?.seat ?? null });
+      return drawChoice(state, seat, { fromSeat: diff === "easy" ? null : best?.seat ?? null });
     } else if (pd.mode === "pedro") {
       const top = state.discard[state.discard.length - 1];
-      drawChoice(state, seat, { takeDiscard: !!top && cardValue(top.kind) >= 6 });
+      return drawChoice(state, seat, { takeDiscard: !!top && cardValue(top.kind) >= 6 });
     } else {
       const sorted = [...pd.kitCards].sort((a, b) => cardValue(b.kind) - cardValue(a.kind));
-      drawChoice(state, seat, { kitKeepIds: sorted.slice(0, 2).map((c) => c.id) });
+      return drawChoice(state, seat, { kitKeepIds: sorted.slice(0, 2).map((c) => c.id) });
     }
-    return;
   }
   if (pd.type === "beerSave") {
     const beer = find(["beer"]);
-    respond(state, seat, beer && !(diff === "easy" && Math.random() < 0.15) ? beer.id : null);
-    return;
+    return respond(state, seat, beer && !(diff === "easy" && Math.random() < 0.15) ? beer.id : null);
   }
   if (pd.type === "bang") {
     const missed = find(missedKinds);
@@ -4179,8 +4208,7 @@ function aiRespond(state, seat) {
       use = false;
     if (diff === "hard" && p.life >= 4 && missedCount === 1 && Math.random() < 0.4)
       use = false;
-    respond(state, seat, use && missed ? missed.id : null);
-    return;
+    return respond(state, seat, use && missed ? missed.id : null);
   }
   if (pd.type === "indians") {
     const bang = find(bangKinds);
@@ -4188,8 +4216,7 @@ function aiRespond(state, seat) {
     let use = !!bang && (p.life <= 2 || bangCount >= 2 || diff !== "hard");
     if (diff === "easy" && Math.random() < 0.3)
       use = false;
-    respond(state, seat, use && bang ? bang.id : null);
-    return;
+    return respond(state, seat, use && bang ? bang.id : null);
   }
   if (pd.type === "duel") {
     const bang = find(bangKinds);
@@ -4199,8 +4226,9 @@ function aiRespond(state, seat) {
       use = false;
     if (diff === "easy" && Math.random() < 0.2)
       use = false;
-    respond(state, seat, use && bang ? bang.id : null);
+    return respond(state, seat, use && bang ? bang.id : null);
   }
+  return "알 수 없는 응답 상황입니다.";
 }
 function aiChooseMove(state, seat) {
   const p = playerAt(state, seat);
@@ -4312,8 +4340,10 @@ function aiChooseMove(state, seat) {
 function aiDiscard(state, seat) {
   const p = playerAt(state, seat);
   const excess = p.hand.length - p.life;
+  if (excess <= 0)
+    return discardDown(state, seat, []);
   const sorted = [...p.hand].sort((a, b) => cardValue(a.kind) - cardValue(b.kind));
-  discardDown(state, seat, sorted.slice(0, excess).map((c) => c.id));
+  return discardDown(state, seat, sorted.slice(0, excess).map((c) => c.id));
 }
 function aiStep(state) {
   if (state.status !== "playing")
@@ -4324,34 +4354,32 @@ function aiStep(state) {
     const seat = pendingSeat(pd);
     if (!isAiTurn(state, seat))
       return false;
-    aiRespond(state, seat);
-    return true;
+    /* 응답이 거부되면 진행된 것으로 치지 않는다.
+       거부된 응답을 성공으로 반환하면 같은 응답을 무한히 반복한다. */
+    return aiRespond(state, seat) === null;
   }
   const seat = state.current;
   if (!isAiTurn(state, seat))
     return false;
   if (state.phase === "discard") {
-    aiDiscard(state, seat);
-    return true;
+    return aiDiscard(state, seat) === null;
   }
   if (state.phase !== "play")
     return false;
   const p = playerAt(state, seat);
   if (p.characterId === "sid" && p.life < p.maxLife && p.hand.length >= 3) {
     const sorted = [...p.hand].sort((a, b) => cardValue(a.kind) - cardValue(b.kind));
-    if (cardValue(sorted[1].kind) <= 5) {
-      sidHeal(state, seat, [sorted[0].id, sorted[1].id]);
+    if (cardValue(sorted[1].kind) <= 5 && sidHeal(state, seat, [sorted[0].id, sorted[1].id]) === null) {
       return true;
     }
   }
   const move = aiChooseMove(state, seat);
   if (!move) {
-    endTurn(state, seat);
-    return true;
+    return endTurn(state, seat) === null;
   }
   const err = playCard(state, seat, move.cardId, move.targetSeat, move.targetCardId);
   if (err) {
-    endTurn(state, seat);
+    return endTurn(state, seat) === null;
   }
   return true;
 }
@@ -4572,6 +4600,9 @@ var prevLog=[], prevLife={}, bubble=null, bubbleTimer=null, lastBubbleAt=0;
 var prevMyAction=false, prevMyTurnSound=false;
 var chatOpen=false, seenChatId=0, chatInit=false, lastChatSoundId=0;
 var tickTimer=null, tickCount=0, finishedShown=false;
+/* AI 진행이 같은 상태에서 반복해 막힐 때 복구 시도 횟수를 세는 방장 로컬 값.
+   게임 상태(state)에 넣지 않으므로 손님에게 동기화되지 않는다. */
+var aiFailSig=null, aiFailCount=0;
 var introSeq=0, introDeadline=0, introTimer=null;
 var leaving=false;
 var inRoom=false;
@@ -4708,6 +4739,39 @@ function broadcast(){
 }
 
 /* ===== 방장 진행 루프 (AI 차례 + 60초 타이머) ===== */
+/* AI 한 걸음이 실제로 상태를 바꿨는지 보는 지문. 로그 길이까지 포함한다. */
+function aiStateSig(){
+  return JSON.stringify([state.status,state.current,state.phase,state.startStep,
+    state.bangUsed,state.pending,state.deck.length,state.discard.length,state.log.length,
+    state.players.map(function(p){return [p.alive,p.life,
+      p.hand.map(function(c){return c.id;}),
+      p.inPlay.map(function(c){return c.id;})];})]);
+}
+/* AI가 막혔을 때의 복구. 규칙을 우회하지 않고 실제 선택 함수만 거친다.
+   pending 응답은 기본 응답(카드 안 내기), 잡화점은 첫 카드, 뽑기는 기본 선택,
+   버리기는 aiDiscard, 일반 플레이 단계에서만 endTurn으로 차례를 마친다. */
+function aiRecover(){
+  var seat=decisionSeatOf(state);
+  if(seat===null||seat===undefined) return "복구할 차례가 없습니다.";
+  var p=state.players[seat];
+  if(!p||!p.alive||(p.kind!=="ai"&&!p.aiControl)) return "AI 차례가 아닙니다.";
+  var pd=state.pending[0];
+  if(pd){
+    if(pd.type==="store")
+      return storePick(state,seat,pd.cards.length?pd.cards[0].id:null);
+    if(pd.type==="drawChoice"){
+      if(pd.mode==="jesse") return drawChoice(state,seat,{fromSeat:null});
+      if(pd.mode==="pedro") return drawChoice(state,seat,{takeDiscard:false});
+      return drawChoice(state,seat,{kitKeepIds:pd.kitCards.slice(0,2).map(function(c){return c.id;})});
+    }
+    if(pd.type==="bang"||pd.type==="indians"||pd.type==="duel"||pd.type==="beerSave")
+      return respond(state,seat,null);
+    return "알 수 없는 대기 상황입니다.";
+  }
+  if(state.phase==="discard") return aiDiscard(state,seat);
+  if(state.phase==="play") return endTurn(state,seat);
+  return "복구할 수 있는 단계가 아닙니다.";
+}
 function advance(){
   if(!state||state.status!=="playing") return false;
   var now=Date.now(), changed=false;
@@ -4740,10 +4804,44 @@ function advance(){
     }
   }
   var seat=decisionSeatOf(state);
-  if(seat!==null){
+  if(seat!==null&&seat!==undefined){
     var p=state.players[seat];
     if(p && (p.kind==="ai"||p.aiControl) && p.alive && now>=state.nextAiAt){
-      if(aiStep(state)){ state.nextAiAt=now+AI_PACE_MS; changed=true; }
+      var sigBefore=aiStateSig(), progressed=false;
+      try{
+        aiStep(state);
+        progressed=aiStateSig()!==sigBefore;
+      }catch(e){
+        /* 예외가 나도 틱과 브로드캐스트를 죽이지 않는다.
+           예전에는 예외가 advance 밖으로 나가 그 틱의 상태 전송이 빠졌고,
+           상태가 그대로라 매 틱 같은 예외가 반복돼 화면이 멈춘 것처럼 보였다. */
+        console.error("[뱅] AI 진행 중 오류",e);
+        progressed=aiStateSig()!==sigBefore;
+      }
+      if(progressed){
+        aiFailSig=null; aiFailCount=0;
+        state.nextAiAt=now+AI_PACE_MS; changed=true;
+      }else{
+        /* 진행이 없으면 같은 상태 기준 최대 3회까지만 규칙 내 복구를 시도한다.
+           상한을 넘으면 길게 쉬었다가 다시 시도해 무한 반복과 전송 폭주를 막는다. */
+        var sigNow=aiStateSig();
+        if(sigNow===aiFailSig) aiFailCount++;
+        else { aiFailSig=sigNow; aiFailCount=1; }
+        if(aiFailCount<=3){
+          var recErr=null;
+          try{ recErr=aiRecover(); }
+          catch(e){ recErr=e; console.error("[뱅] AI 복구 중 오류",e); }
+          if(recErr) console.error("[뱅] AI 복구 실패",recErr);
+          if(aiStateSig()!==sigNow){ aiFailSig=null; aiFailCount=0; }
+          state.nextAiAt=now+AI_PACE_MS;
+        }else{
+          console.error("[뱅] AI 진행이 반복해서 막혀 잠시 쉬고 다시 시도합니다.",
+            {seat:seat,phase:state.phase,pending:state.pending[0]?state.pending[0].type:null});
+          aiFailSig=null; aiFailCount=0;
+          state.nextAiAt=now+AI_PACE_MS*4;
+        }
+        changed=true;
+      }
     }
   }
   return changed;
@@ -7116,11 +7214,12 @@ function drawChoiceHtml(pd){
       '<button type="button" class="btn-primary" id="draw-discard">버린 카드에서 뽑기</button>'+
       '<button type="button" class="btn-secondary" id="draw-deck">덱에서 2장</button></div>';
   }else if(pd.mode==="kit"){
-    html+='킷 칼슨: 3장 중 2장을 골라 (누른 카드가 선택돼)'+
+    var kitNeed=Math.min(2,pd.kitCards.length);
+    html+='킷 칼슨: '+pd.kitCards.length+'장 중 '+kitNeed+'장을 골라 (누른 카드가 선택돼)'+
       '<div class="store-cards">'+pd.kitCards.map(function(c){
         return handCardHtml(c,{playable:true,selected:kitSel.indexOf(c.id)>=0});
       }).join("")+'</div>'+
-      '<div class="action-row"><button type="button" class="btn-primary" id="kit-btn" '+(kitSel.length===2?"":"disabled")+'>이 2장 가져가기</button></div>';
+      '<div class="action-row"><button type="button" class="btn-primary" id="kit-btn" '+(kitSel.length===kitNeed?"":"disabled")+'>이 '+kitNeed+'장 가져가기</button></div>';
   }
   return html+'</div>';
 }
