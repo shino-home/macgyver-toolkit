@@ -2598,6 +2598,92 @@ html.forced-landscape .room-code-big{font-size:40px}
   .topbar .btn-ghost{font-size:11.5px;padding:5px 8px}
   .topbar #sound-btn,.topbar #leave-btn{font-size:14px;padding:6px 10px}
 }
+
+/* ===== 여덟 가지 가독성·겹침 수정 (현재 디자인 유지) =====
+   1 팝업 글자 대비 2 큰 카드 설명 넘침 3 옆자리 장비 칩 겹침
+   4 말풍선 가려짐 5 말풍선 줄바꿈 6 잡화점 카드 설명·아래 공백
+   7 시작 화면 제목·상자 글자 대비 8 6·7명 자리 겹침·차례 표시 가려짐 */
+/* 1. 잡화점·공격받았어 팝업: 바탕을 한 단계 어둡게 깔고 글자를 밝게 */
+.event-float{color:#fff6dd;
+  box-shadow:inset 0 0 0 999px rgba(26,14,5,.30),
+    0 24px 50px rgba(0,0,0,.58),0 0 0 3px rgba(212,175,55,.24),
+    0 0 34px rgba(255,170,80,.22),inset 0 1px 0 rgba(255,233,184,.34),
+    inset 0 -14px 26px rgba(0,0,0,.34)}
+.event-float .prompt-box{color:#fff6dd;font-weight:800;
+  text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.prompt-title{color:#ffd2b8;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+.modal .hint,.event-float .hint{color:#ffe9b8;font-weight:800}
+.hcard .cdesc{color:#f0d9a8}
+/* 2. 감옥 등 큰 카드: 고정 높이를 최소 높이로 바꿔 설명 마지막 줄이 안 튀어나가게 */
+.big-card-view{height:auto;min-height:176px;overflow:visible}
+.big-card-view .hint{font-size:13.5px;line-height:1.5;word-break:keep-all}
+html.forced-landscape .big-card-view{height:auto;min-height:154px}
+/* 3. 옆자리 장비 칩: 레일을 좁히고 자리보다 위에 둔다 */
+.seat:has(.equip-rail){z-index:3}
+.seat:focus-within{z-index:9}
+.equip-rail{z-index:8;max-width:62px}
+.equip-rail button{max-width:62px}
+.equip-rail button span{overflow:hidden;text-overflow:ellipsis}
+/* 4·5. 말풍선: 옆자리보다 위에, 짧은 말은 한 줄로 */
+.seat:has(.bubble){z-index:16}
+.bubble{bottom:calc(100% + 16px);z-index:20;max-width:min(230px,72vw);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding:7px 12px;font-size:13px}
+.bubble.below{top:calc(100% + 16px)}
+.bubble.long{white-space:normal;width:200px;overflow:visible;text-overflow:clip;word-break:keep-all}
+.seat.current .bubble,.seat.responder .bubble{bottom:calc(100% + 36px)}
+.seat.current .bubble.below,.seat.responder .bubble.below{top:calc(100% + 16px)}
+/* 6. 잡화점·킷 선택 카드: 설명을 보여주고 그림·이름·설명을 가운데로 */
+.store-cards .hcard{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;text-align:center}
+.store-cards .hcard .icon{margin:0}
+.store-cards .hcard .cdesc{display:block;font-size:10.5px;line-height:1.3;
+  word-break:keep-all;color:#f0d9a8}
+/* 7. 시작 화면: 제목 뒷부분과 상자 글자 대비 */
+.intro-kicker{color:#ffb59d}
+.intro-title .fate{color:#ffd23e;
+  text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 22px rgba(255,190,60,.45)}
+.intro-box{background:rgba(34,20,9,.82);border-color:rgba(232,201,138,.75)}
+.intro-box-label{color:#f0d9a8}
+.intro-box b{color:#ffd98a}
+.intro-box p{color:#fff0d0;font-weight:800}
+.intro-box .intro-secret{color:#e8d5ae}
+/* 모바일 검사 틀에서는 복제된 옛 규칙이 시작 카드를 밝게 덮으므로 실제 화면과 같은 짙은 바탕을 다시 지정 */
+html.mobile-preview #game-intro .intro-card{color:#f7e8c3;
+  background-image:radial-gradient(ellipse 72% 34% at 50% 0%,rgba(255,190,96,.28),transparent 70%),
+    linear-gradient(180deg,#66401f,#402712)}
+html.mobile-preview #game-intro .intro-title{color:#ffe9b8}
+html.mobile-preview #game-intro .intro-title .fate{color:#ffd23e}
+/* 8. 차례·응답 표시가 옆자리에 가려지지 않게 */
+.seat.current,.seat.responder{z-index:12}
+.turn-tag{z-index:20;top:-16px}
+@media (orientation:landscape) and (max-height:560px) and (pointer:coarse){
+  #table-wrap[data-count="6"] .seat{width:88px}
+  #table-wrap[data-count="6"] .seat .face{width:30px;height:30px}
+  #table-wrap[data-count="7"] .seat{width:80px}
+  #table-wrap[data-count="7"] .seat .face{width:26px;height:26px}
+  #table-wrap[data-count="7"] .seat .sname{font-size:11px}
+  #table-wrap[data-count="7"] .seat .life{font-size:10px}
+  #table-wrap[data-count="7"] .seat .meta{font-size:8.5px}
+  .equip-rail{max-width:56px}
+  .equip-rail button{max-width:56px;font-size:9px;padding:1px 4px 1px 2px}
+  .event-float .store-cards .hcard .icon.wc{width:24px;height:24px;margin:0}
+  .event-float .store-cards .hcard .cname{font-size:12px}
+  .event-float .store-cards .hcard .cdesc{font-size:9.5px}
+  .big-card-view{height:auto;min-height:154px}
+}
+html.forced-landscape #table-wrap[data-count="6"] .seat{width:88px}
+html.forced-landscape #table-wrap[data-count="6"] .seat .face{width:30px;height:30px}
+html.forced-landscape #table-wrap[data-count="7"] .seat{width:80px}
+html.forced-landscape #table-wrap[data-count="7"] .seat .face{width:26px;height:26px}
+html.forced-landscape #table-wrap[data-count="7"] .seat .sname{font-size:11px}
+html.forced-landscape #table-wrap[data-count="7"] .seat .life{font-size:10px}
+html.forced-landscape #table-wrap[data-count="7"] .seat .meta{font-size:8.5px}
+html.forced-landscape .equip-rail{max-width:56px}
+html.forced-landscape .equip-rail button{max-width:56px;font-size:9px;padding:1px 4px 1px 2px}
+html.forced-landscape .event-float .store-cards .hcard .icon.wc{width:24px;height:24px;margin:0}
+html.forced-landscape .event-float .store-cards .hcard .cname{font-size:12px}
+html.forced-landscape .event-float .store-cards .hcard .cdesc{font-size:9.5px}
 </style>
 </head>
 <body>
@@ -6328,8 +6414,8 @@ function seatPos(seat){
        자리 높이는 CSS에서 상한을 둬 장비가 붙어도 길어지지 않는다. */
     var compact=H<=300;
     /* 인원이 적으면 자리를 키우므로(아래 CSS) 타원 여유도 같이 잡는다 */
-    var halfW=compact?(n<=5?90:n===6?86:82):(n<=5?112:n===6?106:100);
-    var halfH=compact?(n<=5?56:n===6?53:50):(n<=5?88:n===6?84:80);
+    var halfW=compact?(n<=5?90:n===6?82:78):(n<=5?112:n===6?102:96);
+    var halfH=compact?(n<=5?52:n===6?46:43):(n<=5?88:n===6?80:76);
     var maxCos=0,minSin=0,maxSin=0;
     for(var i=0;i<n;i++){
       var a=Math.PI/2+(i*2*Math.PI)/n;
@@ -6641,7 +6727,7 @@ function renderTable(){
     if(targets.indexOf(p.seat)>=0) cls+=" targetable";
     html+='<div class="'+cls+'" style="left:'+pos.x+'%;top:'+pos.y+'%">';
     if(bubble&&bubble.seat===p.seat&&p.alive)
-      html+='<div class="bubble'+(pos.y<32?" below":"")+'" aria-hidden="true">'+esc(bubble.text)+'</div>';
+      html+='<div class="bubble'+(pos.y<32?" below":"")+(bubble.text.length>16?" long":"")+'" aria-hidden="true">'+esc(bubble.text)+'</div>';
     if(view.status==="playing"&&view.pending&&view.pending.responder===p.seat)
       html+='<span class="turn-tag respond-tag">★ 응답!</span>';
     else if(view.status==="playing"&&view.current===p.seat)
