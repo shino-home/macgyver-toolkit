@@ -2718,7 +2718,7 @@ html.forced-landscape .room-code-big{font-size:40px}
 <button id="event-reopen" type="button" hidden>★ 선택해줘 보기</button>
 
 <section id="chat-panel" class="paper" aria-label="채팅" hidden>
-  <header><span>채팅</span><button id="chat-close" type="button" class="btn-ghost" aria-label="채팅 닫기">닫기</button></header>
+  <header><span>채팅</span><button id="chat-history" type="button" class="btn-ghost">게임 로그</button><button id="chat-close" type="button" class="btn-ghost" aria-label="채팅 닫기">닫기</button></header>
   <div id="chat-list"></div>
   <form id="chat-form">
     <input id="chat-input" class="input" maxlength="200" placeholder="메시지 입력" aria-label="채팅 메시지" autocomplete="off" />
@@ -2756,6 +2756,30 @@ html.forced-landscape .room-code-big{font-size:40px}
   <button id="mp-exit-btn" type="button">모바일 보기 나가기 ✕</button>
 </div>
 <script>
+/* inlined: js/bang-discard-ui.js (feature/bang-stability-pass1) */
+(function(root,factory){
+  var api=factory();
+  if(typeof module==="object"&&module.exports) module.exports=api;
+  root.BANGDiscardUI=api;
+})(typeof globalThis!=="undefined"?globalThis:this,function(){
+  function syncSelection(selection,handIds,excess,entering){
+    if(entering) return [];
+    var valid={};
+    handIds.forEach(function(id){valid[String(id)]=true;});
+    return selection.filter(function(id,index){
+      return valid[String(id)]&&index<excess;
+    });
+  }
+  function toggleSelection(selection,cardId,excess){
+    var next=selection.slice(),idx=next.indexOf(cardId);
+    if(idx>=0) next.splice(idx,1);
+    else if(next.length<excess) next.push(cardId);
+    return next;
+  }
+  return {syncSelection:syncSelection,toggleSelection:toggleSelection};
+});
+</script>
+<script>
 /* 가로 안내 버튼은 본 스크립트보다 먼저 연결한다.
    본 스크립트가 늦게 뜨거나 중간에 멈춰도, 이 버튼들만으로
    가로 회전·세로 시작이 돼서 게임이 막히는 상태가 없게 한다.
@@ -2791,6 +2815,193 @@ html.forced-landscape .room-code-big{font-size:40px}
 })();
 </script>
 
+<script>
+/* inlined: js/bang-ui-state.js (feature/bang-stability-pass1) */
+function shouldAutoScroll(scrollTop,clientHeight,scrollHeight,threshold){var gap=scrollHeight-(scrollTop+clientHeight);return gap<=(threshold===undefined?48:threshold);}
+function canHostDecide(isHost,hostSeat,meSeat){return !!isHost&&hostSeat===meSeat;}
+function chatOpenScrollTarget(scrollHeight){return scrollHeight;}
+function chatRestoreScroll(scrollTop){return scrollTop;}
+function shouldRefreshJoinNonce(current,previous){return !current||current===previous;}
+function canPromoteSpectator(connected,name,humanCount,max){return !!connected&&!!String(name||"").trim()&&humanCount<max;}
+function isDuplicateName(existing,incoming,existingToken,incomingToken){return String(existing||"").toLowerCase()===String(incoming||"").toLowerCase()&&existingToken!==incomingToken;}
+function hasRoomCodeConfusable(code){return /[IO]/i.test(String(code||""));}
+function normalizeRoomCode(code){return String(code||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);}
+function shouldTakeover(elapsed,limit){return elapsed>=limit;}
+if(typeof module!=="undefined"&&module.exports) module.exports={shouldAutoScroll,canHostDecide,chatOpenScrollTarget,chatRestoreScroll,shouldRefreshJoinNonce,canPromoteSpectator,isDuplicateName,hasRoomCodeConfusable,normalizeRoomCode,shouldTakeover};
+
+</script>
+<script>
+/* inlined: js/bang-ai.js (feature/bang-stability-pass1) */
+/* Strategic BANG! AI decision engine.
+ * Kept separate from the game/UI/network code so it can be unit-tested in Node.
+ * The host passes the live rule helpers through ctx; this module never mutates game state.
+ */
+(function (root) {
+  "use strict";
+
+  function alive(state, ctx) { return ctx.alivePlayers(state); }
+  function player(state, seat, ctx) { return ctx.playerAt(state, seat); }
+  function roleTeam(role) {
+    if (role === "sheriff" || role === "deputy") return "law";
+    if (role === "outlaw") return "outlaw";
+    return "solo";
+  }
+  function isAlly(me, target, aliveCount) {
+    if (me.role === "sheriff" || me.role === "deputy")
+      return target.role === "sheriff" || target.role === "deputy";
+    if (me.role === "outlaw") return target.role === "outlaw";
+    // Renegade is solo; keep sheriff alive until the board is nearly empty.
+    if (me.role === "renegade")
+      return aliveCount <= 2 ? target.role !== "renegade" : target.role === "outlaw";
+    return false;
+  }
+  function threatScore(state, seat, targetSeat, ctx) {
+    const me = player(state, seat, ctx), target = player(state, targetSeat, ctx);
+    const aliveCount = alive(state, ctx).length;
+    const ally = isAlly(me, target, aliveCount);
+    const susp = ctx.suspicionOf(state, targetSeat) || 0;
+    const distance = ctx.distance(state, seat, targetSeat);
+    const weaponRange = ctx.weaponRange(me);
+    const wounded = target.maxLife - target.life;
+    let score = ally ? -28 : 16;
+    if (!ally) score += Math.min(12, wounded * 3);
+    if (target.life <= 1 && !ally) score += 15;
+    if (target.hand.length === 0 && !ally) score += 2;
+    if (target.inPlay.some(c => c.kind === "barrel") && !ally) score -= 4;
+    if (target.inPlay.some(c => c.kind === "mustang")) score -= 2;
+    if (target.role === "sheriff") {
+      if (me.role === "outlaw") score += 16;
+      else if (me.role === "renegade") score += aliveCount <= 3 ? 20 : 3;
+      else score -= 24;
+    }
+    if (me.role === "sheriff" || me.role === "deputy") {
+      score += Math.min(18, susp * 3);
+      if (target.role === "outlaw" || target.role === "renegade") score += 14;
+    } else if (me.role === "outlaw") {
+      score += Math.max(-10, 8 - susp * 2);
+    } else if (me.role === "renegade") {
+      // A renegade should avoid finishing the sheriff while other threats remain.
+      if (target.role === "sheriff" && aliveCount > 3) score -= 8;
+      if (aliveCount <= 3 && target.role === "sheriff") score += 20;
+    }
+    /* Distance penalty is applied only to actual BANG attacks, not cards such as jail/duel/cat balou. */
+    return score;
+  }
+  function cardKeepValue(card, state, seat, ctx) {
+    const p = player(state, seat, ctx);
+    const base = ctx.cardValue(card.kind) || 0;
+    const missingLife = p.maxLife - p.life;
+    if (card.kind === "beer") return base + (missingLife ? 8 + missingLife * 2 : 0);
+    if (card.kind === "missed") return base + (p.life <= 2 ? 8 : 2);
+    if (card.kind === "bang") return base + (p.inPlay.some(c => c.kind === "volcanic") ? 4 : 0);
+    if (["scope","mustang","barrel"].includes(card.kind)) return base + 4;
+    if (["schofield","remington","carabine","winchester"].includes(card.kind))
+      return base + (ctx.weaponRange(p) < (ctx.WEAPON_RANGE[card.kind] || 1) ? 5 : -3);
+    if (card.kind === "dynamite") return base - (p.life <= 2 ? 6 : 1);
+    if (["panic","catbalou","jail","duel"].includes(card.kind)) return base + 2;
+    return base;
+  }
+  function publicState(state, seat) { return {...state, players:state.players.map((p,i)=>({...p, role:(i===seat||p.role==='sheriff'||!p.alive)?p.role:null, hand:i===seat?[...p.hand]:Array.from({length:p.hand.length},(_,n)=>({id:'hidden-'+i+'-'+n,kind:'unknown'}))}))}; }
+  function chooseMove(state, seat, ctx) {
+    const p = player(state, seat, ctx), diff = state.difficulty;
+    const opts = ctx.playableOptions(state, seat);
+    if (!opts.length) return null;
+    const alivePlayers = alive(state, ctx), aliveCount = alivePlayers.length;
+    const moves = [];
+    for (const opt of opts) {
+      const kind = opt.kind;
+      const asBang = kind === "bang" || (kind === "missed" && p.characterId === "janet");
+      if (asBang) {
+        for (const targetSeat of opt.targets) {
+          const target = player(state, targetSeat, ctx);
+          let score = 28 + threatScore(state, seat, targetSeat, ctx);
+          if (ctx.distance(state, seat, targetSeat) > ctx.weaponRange(p)) score -= 100;
+          if (p.life <= 2 && target.life > 1) score -= 3;
+          if (target.life === 1 && !isAlly(p, target, aliveCount)) score += 10;
+          moves.push({cardId:opt.cardId,targetSeat,targetCardId:null,score});
+        }
+        continue;
+      }
+      const add = (score, targetSeat=null, targetCardId=null) =>
+        moves.push({cardId:opt.cardId,targetSeat,targetCardId,score});
+      switch (kind) {
+        case "stagecoach": add(35 + (p.hand.length <= 2 ? 16 : 7)); break;
+        case "wellsfargo": add(42 + (p.hand.length <= 2 ? 18 : 8)); break;
+        case "store": add(30 + (p.hand.length <= 2 ? 12 : 4)); break;
+        case "beer": add(p.life <= 1 ? 95 : p.life <= 2 ? 72 : p.life < p.maxLife ? 42 : -5); break;
+        case "saloon": {
+          const allyHeal = alivePlayers.filter(q => isAlly(p,q,aliveCount) && q.life<q.maxLife).length;
+          const enemyHeal = alivePlayers.filter(q => !isAlly(p,q,aliveCount) && q.life<q.maxLife).length;
+          add(22 + allyHeal*13 - enemyHeal*5 + (p.life<p.maxLife?12:0));
+          break;
+        }
+        case "volcanic": case "schofield": case "remington": case "carabine": case "winchester": {
+          const newRange = ctx.WEAPON_RANGE[kind] || 1;
+          add(kind === "volcanic" ? 58 + (p.hand.filter(c=>c.kind==="bang").length>1?8:0) :
+            newRange > ctx.weaponRange(p) ? 56 + newRange*2 : -3);
+          break;
+        }
+        case "scope": add(p.inPlay.some(c=>c.kind==="scope")?-2:50); break;
+        case "mustang": add(p.inPlay.some(c=>c.kind==="mustang")?-2: p.life<=2?60:48); break;
+        case "barrel": add(p.inPlay.some(c=>c.kind==="barrel")?-2: p.life<=2?65:50); break;
+        case "dynamite": add(p.life<=2?5:p.life>=4?24:12); break;
+        case "jail":
+          for (const t of opt.targets) {
+            const tp=player(state,t,ctx);
+            let score=30+threatScore(state,seat,t,ctx);
+            if (tp.role==="sheriff" && (p.role==="outlaw"||p.role==="renegade")) score+=12;
+            if (tp.life<=2) score+=5;
+            add(score,t);
+          }
+          break;
+        case "panic": case "catbalou":
+          for (const t of opt.targets) {
+            const tp=player(state,t,ctx), threat=threatScore(state,seat,t,ctx);
+            const gear=tp.inPlay.reduce((n,c)=>n+(["barrel","mustang","scope","volcanic","winchester"].includes(c.kind)?1:0),0);
+            const targetCard=[...tp.inPlay].sort((a,b)=>cardKeepValue(b,state,t,ctx)-cardKeepValue(a,state,t,ctx))[0];
+            const score=25+threat*1.4+Math.min(16,gear*5)+(tp.hand.length?5:0);
+            add(score,t,targetCard?targetCard.id:null);
+          }
+          break;
+        case "duel":
+          for (const t of opt.targets) {
+            const tp=player(state,t,ctx), bangCount=p.hand.filter(c=>c.kind==="bang").length;
+            // Opponent BANG cards are hidden. Estimate only from hand size.
+            const expected=bangCount-(tp.hand.length*0.25);
+            add(18+threatScore(state,seat,t,ctx)*1.2+expected*3+(tp.life<=2?5:0),t);
+          }
+          break;
+        case "gatling": case "indians": {
+          let total=0;
+          for(const q of alivePlayers) if(q.seat!==seat) {
+            const score=threatScore(state,seat,q.seat,ctx);
+            total+=score>0?score:score*.65;
+          }
+          add(16+total*0.8+(p.life<=2?3:0));
+          break;
+        }
+        default: break;
+      }
+    }
+    if (!moves.length) return null;
+    moves.sort((a,b)=>b.score-a.score);
+    const best=moves[0];
+    const threshold=diff==="easy"?24:diff==="normal"?32:38;
+    if(best.score<threshold) return null;
+    if(diff==="easy" && Math.random()<0.22) return moves[Math.floor(Math.random()*moves.length)];
+    if(diff==="normal") best.score += Math.random()*2;
+    return best;
+  }
+  function chooseDiscard(state, seat, ctx) {
+    const p=player(state,seat,ctx), excess=p.hand.length-p.life;
+    return [...p.hand].sort((a,b)=>cardKeepValue(a,state,seat,ctx)-cardKeepValue(b,state,seat,ctx))
+      .slice(0,excess).map(c=>c.id);
+  }
+  root.BangAI={chooseMove,chooseDiscard,cardKeepValue,threatScore,publicState};
+  if(typeof module!=="undefined" && module.exports) module.exports=root.BangAI;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
 <script>
 "use strict";
 // game.ts
@@ -3062,7 +3273,8 @@ function flipCheck(state, seat, good) {
   const flips = drawCards(state, p.characterId === "lucky" ? 2 : 1);
   flips.forEach((c) => state.discard.push(c));
   const label = flips.map((c) => `${suitLabel(c.suit)}${rankLabel(c.rank)}`).join(", ");
-  const ok = flips.some(good);
+  /* Lucky Duke may choose the better of two cards; ordinary characters use their sole flip. */
+  const ok = p.characterId === "lucky" ? flips.some(good) : good(flips[0]);
   log(state, `${p.name} 판정: ${label} ${ok ? "성공" : "실패"}`);
   return ok;
 }
@@ -3675,8 +3887,8 @@ function sidHeal(state, seat, cardIds) {
   if (cardIds.length !== 2)
     return "카드 2장을 골라주세요.";
   const cards = cardIds.map((id) => p.hand.find((c) => c.id === id));
-  if (cards.some((c) => !c))
-    return "없는 카드입니다.";
+  if (cards.some((c) => !c) || new Set(cardIds).size !== cardIds.length)
+    return "없는 카드이거나 중복 선택한 카드입니다.";
   p.hand = p.hand.filter((c) => !cardIds.includes(c.id));
   state.discard.push(...cards);
   p.life += 1;
@@ -3706,6 +3918,8 @@ function discardDown(state, seat, cardIds) {
   const excess = p.hand.length - p.life;
   if (cardIds.length !== excess)
     return `${excess}장을 버려야 합니다.`;
+  if (new Set(cardIds).size !== cardIds.length)
+    return "같은 카드를 중복해서 버릴 수 없습니다.";
   const cards = cardIds.map((id) => p.hand.find((c) => c.id === id));
   if (cards.some((c) => !c))
     return "없는 카드입니다.";
@@ -4194,7 +4408,7 @@ var guestConns={};        /* peerId -> 방장 기준 친구별 연결 상태 */
 var connectedSeats={};    /* seat -> true (방장 기준) */
 var view=null;            /* 화면에 그리는 내 시점 뷰 */
 var clientId=randomToken("c").slice(0,16);
-var selectedCard=null, discardSel=[], sidMode=false, sidSel=[];
+var selectedCard=null, discardSel=[], discardWasActive=false, sidMode=false, sidSel=[];
 var peekCard=null, lastDescBarCard=null;   /* 모바일: 눌러서 설명을 띄운 손패 카드 */
 var suspicion={};
 var SUSPECT_CLASS={"무법자":"outlaw","부관":"deputy","배신자":"renegade","신뢰":"trust"};
@@ -4270,8 +4484,7 @@ function buildView(meSeat){
   var waitPrompt=null;
   if(state.waitPrompt){
     var idleSeat=state.waitPrompt.seat;
-    var canDecide=meSeat>=0 && meSeat!==idleSeat && me && me.kind==="human" &&
-      (host && host.seat!==idleSeat ? meSeat===host.seat : true);
+    var canDecide=!!(host && meSeat===host.seat && me && me.kind==="human" && meSeat!==idleSeat);
     waitPrompt={seat:idleSeat,name:state.players[idleSeat]?state.players[idleSeat].name:"",
       canDecide:!!canDecide,endsAt:state.waitPrompt.since+TURN_LIMIT_MS,
       secondsLeft:Math.max(0,Math.ceil((TURN_LIMIT_MS-(now-state.waitPrompt.since))/1000))};
@@ -4313,6 +4526,7 @@ function buildView(meSeat){
       responder:pendingSeat(pd)}:null,
     playable:meSeat>=0?playableOptions(state,meSeat):[],
     log:state.log.slice(-60),
+    fullLog:state.log.slice(-300),
     winner:state.winner,winnerSeats:state.winnerSeats,
     deckCount:state.deck.length,
     discardTop:state.discard.length?state.discard[state.discard.length-1]:null,
@@ -4421,7 +4635,8 @@ function applyAct(seat,act){
     if(p&&p.aiControl){ p.aiControl=false; log(state,p.name+"이(가) 자리로 돌아왔습니다."); }
   }
   else if(act.type==="waitDecision"){
-    if(state.waitPrompt && seat!==state.waitPrompt.seat){
+    var hostSeat=state.players.filter(function(p){return p.isHost;})[0];
+    if(BANGUIState.canHostDecide(!!hostSeat,hostSeat?hostSeat.seat:-1,seat) && state.waitPrompt && seat!==state.waitPrompt.seat){
       var idle=state.players[state.waitPrompt.seat];
       if(act.choice==="ai"&&idle){
         idle.aiControl=true;
@@ -4443,7 +4658,8 @@ function applyAct(seat,act){
     }
     return;
   }
-  selectedCard=null; discardSel=[]; sidSel=[]; sidMode=false;
+  /* Host-local selection belongs to the host UI; remote guest actions must not clear it. */
+  if(seat===0){ selectedCard=null; discardSel=[]; sidSel=[]; sidMode=false; }
   broadcast();
 }
 function addChat(seat,name,text){
@@ -4576,7 +4792,9 @@ function genRoomCode(){
   return out;
 }
 function normalizeRoomCode(text){
-  return String(text||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
+  var raw=String(text||"").toUpperCase().trim();
+  if(/[IO]/.test(raw)) showNotice("방 코드에는 I와 O가 없어. 1 또는 0과 헷갈리지 않게 확인해줘.");
+  return raw.replace(/[^A-Z]/g,"").slice(0,4);
 }
 
 /* --- 중계 암호화: 방 코드에서 주제(topic)와 열쇠를 만든다 ---
@@ -5910,6 +6128,8 @@ function onHostPeerMessage(peer,data){
 function guestHello(peer,data){
   var name=String(data.name||"손님").trim().slice(0,12)||"손님";
   var hash=hashToken(data.from);
+  var duplicateName=state.players.some(function(p){return p.kind==="human"&&p.name.toLowerCase()===name.toLowerCase()&&p.tokenHash!==hash&&connectedSeats[p.seat];});
+  if(duplicateName){ sendPeerMessage(peer,{t:"reject",joinNonce:data.joinNonce||null,text:"이미 사용 중인 이름이야. 기존 플레이어는 재접속 토큰으로 복귀해줘."}); setTimeout(function(){disposePeer(peer);},600); return; }
   var seat=-1, i, p;
   for(i=0;i<state.players.length;i++){
     if(state.players[i].tokenHash===hash){ seat=i; break; }
@@ -6063,7 +6283,11 @@ function soloGame(){
 }
 function hostStart(){
   if(mode!=="host"&&mode!=="solo") return;
-  /* 방 코드는 게임 중에도 열어둔다: 끊긴 친구가 코드로 돌아올 수 있게 */
+  if(mode==="host"){
+    var disconnected=state.players.filter(function(p){return p.kind==="human"&&!p.isHost&&!connectedSeats[p.seat];});
+    if(disconnected.length) showNotice("연결이 끊긴 플레이어가 있어: "+disconnected.map(function(p){return p.name;}).join(", ")+". 이 상태로 시작해.");
+    Object.keys(guestConns).forEach(function(k){var peer=guestConns[k];if(peer.seat<0&&peer.guestName){var n=peer.guestName;if(!state.players.some(function(p){return p.kind==="human"&&p.name.toLowerCase()===n.toLowerCase();})&&state.players.filter(function(p){return p.kind==="human";}).length<7){var seat=state.players.filter(function(p){return p.kind==="human";}).length;state.players.push(newPlayer(state.players.length,n,false,k));peer.seat=seat;connectedSeats[seat]=true;}}});
+  }
   finishedShown=false; prevLog=[]; prevLife={};
   startGame(state);
   broadcast();
@@ -6602,6 +6826,8 @@ function renderMyArea(){
   view.playable.forEach(function(o){ playableIds[o.cardId]=o; });
   var discardMode=myTurn&&view.phase==="discard";
   var excess=discardMode?view.myHand.length-me.life:0;
+  discardSel=BANGDiscardUI.syncSelection(discardSel,view.myHand.map(function(c){return c.id;}),excess,discardMode&&!discardWasActive);
+  discardWasActive=discardMode;
   if(selectedCard!==null&&!playableIds[selectedCard]) selectedCard=null;
   var peek=peekCard!==null?view.myHand.filter(function(c){return c.id===peekCard;})[0]:null;
   if(peekCard!==null&&!peek) peekCard=null;
@@ -6749,7 +6975,7 @@ function bindMyArea(me,myTurn,discardMode,excess){
   /* 손패 클릭 (설명은 카드 오른쪽 위 ? 버튼으로만 연다) */
   Array.prototype.forEach.call(document.querySelectorAll("#hand .hcard"),function(el){
     var cardId=Number(el.dataset.card);
-    el.onclick=function(){ onHandCard(cardId,myTurn,discardMode); };
+    el.onclick=function(){ onHandCard(cardId,myTurn,discardMode,excess); };
   });
   /* 잡화점 / 킷 카드 */
   Array.prototype.forEach.call(document.querySelectorAll(".store-cards .hcard"),function(el){
@@ -6813,11 +7039,10 @@ function isMobileHand(){
     (window.matchMedia("(pointer:coarse)").matches||
      window.matchMedia("(max-width:700px)").matches));
 }
-function onHandCard(cardId,myTurn,discardMode){
+function onHandCard(cardId,myTurn,discardMode,excess){
   var mobile=isMobileHand();
   if(discardMode){
-    var idx=discardSel.indexOf(cardId);
-    if(idx>=0) discardSel.splice(idx,1); else discardSel.push(cardId);
+    discardSel=BANGDiscardUI.toggleSelection(discardSel,cardId,excess);
     peekCard=cardId;
     render(); return;
   }
@@ -7859,20 +8084,22 @@ function renderChat(){
   badge.textContent=unread>9?"9+":String(unread);
   $("chat-fab").setAttribute("aria-label",chatOpen?"채팅 닫기":
     "채팅 열기"+(unread>0?", 안 읽은 메시지 "+unread+"개":""));
+  var wasNearBottom=BANGUIState.shouldAutoScroll(list.scrollTop,list.clientHeight,list.scrollHeight,48);
   list.innerHTML=view.chat.length?view.chat.map(function(m){
     if(m.seat<0) return '<p class="msg" style="color:#8a6a42;font-weight:700">'+esc(m.text)+'</p>';
     return '<p class="msg'+(m.seat===view.meSeat?" mine":"")+'"><b>'+esc(m.name)+'</b> '+esc(m.text)+'</p>';
   }).join(""):'<p class="hint">첫 메시지를 남겨봐. 블러핑도 전략이야.</p>';
-  list.scrollTop=list.scrollHeight;
+  if(wasNearBottom) list.scrollTop=list.scrollHeight;
 }
 function toggleChat(open){
   chatOpen=open;
   $("chat-panel").hidden=!open;
-  if(open){ renderChat(); $("chat-input").focus(); }
+  if(open){ renderChat(); $("chat-list").scrollTop=$("chat-list").scrollHeight; $("chat-input").focus(); }
   else renderChat();
 }
 $("chat-fab").onclick=function(){ toggleChat(!chatOpen); };
 $("chat-close").onclick=function(){ toggleChat(false); };
+$("chat-history").onclick=function(){ if(!view)return; showModal("<h2>게임 로그</h2><div style=\"max-height:60vh;overflow:auto;text-align:left\">"+view.fullLog.map(function(line){return "<p>"+esc(line)+"</p>";}).join("")+"</div><button class=\"btn-primary\" data-close-modal>닫기</button>"); };
 $("chat-form").addEventListener("submit",function(e){
   e.preventDefault();
   var text=$("chat-input").value.trim().slice(0,200);
@@ -7989,6 +8216,38 @@ window.addEventListener("beforeunload",resetOnClose);
 window.addEventListener("pageshow",function(e){
   if(e.persisted&&mode) resetOnClose();
 });
+
+</script>
+<script>
+/* inlined: js/bang-ai-adapter.js (feature/bang-stability-pass1) */
+/* Connect the separately testable AI engine to the existing game globals.
+ * Loaded after bang.html's main inline script. No UI or network changes.
+ */
+(function(){
+  "use strict";
+  if (!window.BangAI) {
+    console.error("BangAI module failed to load; keeping legacy AI.");
+    return;
+  }
+  function context(){
+    return {
+      alivePlayers: alivePlayers,
+      playerAt: playerAt,
+      suspicionOf: suspicionOf,
+      distance: distance,
+      weaponRange: weaponRange,
+      playableOptions: playableOptions,
+      cardValue: cardValue,
+      WEAPON_RANGE: WEAPON_RANGE
+    };
+  }
+  window.aiChooseMove = function(state, seat){
+    return window.BangAI.chooseMove(window.BangAI.publicState(state, seat), seat, context());
+  };
+  window.aiDiscard = function(state, seat){
+    return discardDown(state, seat, window.BangAI.chooseDiscard(window.BangAI.publicState(state, seat), seat, context()));
+  };
+})();
 
 </script>
 </body>
