@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/bang-strategic-ai-rule-tests
+      - feature/bang-stability-pass1
   pull_request:
     branches:
       - main
