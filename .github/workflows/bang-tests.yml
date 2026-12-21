@@ -19,4 +19,4 @@ jobs:
         with:
           node-version: 20
       - name: Run BANG rule and AI tests
-        run: node --test tests/bang-rules.test.js tests/bang-ai.test.js tests/bang-discard-ui.test.js
+        run: node --test tests/bang-rules.test.js tests/bang-ai.test.js tests/bang-discard-ui.test.js tests/bang-ui-state.test.js
