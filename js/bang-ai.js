@@ -67,6 +67,7 @@
     if (["panic","catbalou","jail","duel"].includes(card.kind)) return base + 2;
     return base;
   }
+  function publicState(state, seat) { return {...state, players:state.players.map((p,i)=>({...p, role:(i===seat||p.role==='sheriff'||!p.alive)?p.role:null, hand:i===seat?[...p.hand]:Array.from({length:p.hand.length},(_,n)=>({id:'hidden-'+i+'-'+n,kind:'unknown'}))}))}; }
   function chooseMove(state, seat, ctx) {
     const p = player(state, seat, ctx), diff = state.difficulty;
     const opts = ctx.playableOptions(state, seat);
@@ -130,8 +131,9 @@
         case "duel":
           for (const t of opt.targets) {
             const tp=player(state,t,ctx), bangCount=p.hand.filter(c=>c.kind==="bang").length;
-            const expected=bangCount-(tp.hand.filter(c=>c.kind==="bang").length);
-            add(18+threatScore(state,seat,t,ctx)*1.2+expected*7+(tp.life<=2?5:0),t);
+            // Opponent BANG cards are hidden. Estimate only from hand size.
+            const expected=bangCount-(tp.hand.length*0.25);
+            add(18+threatScore(state,seat,t,ctx)*1.2+expected*3+(tp.life<=2?5:0),t);
           }
           break;
         case "gatling": case "indians": {
@@ -160,6 +162,6 @@
     return [...p.hand].sort((a,b)=>cardKeepValue(a,state,seat,ctx)-cardKeepValue(b,state,seat,ctx))
       .slice(0,excess).map(c=>c.id);
   }
-  root.BangAI={chooseMove,chooseDiscard,cardKeepValue,threatScore};
+  root.BangAI={chooseMove,chooseDiscard,cardKeepValue,threatScore,publicState};
   if(typeof module!=="undefined" && module.exports) module.exports=root.BangAI;
 })(typeof window!=="undefined"?window:globalThis);
