@@ -25,3 +25,11 @@ No npm dependencies are required.
 - `tests/bang-ai.test.js`: synthetic-state tests for AI decisions.
 
 This is intentionally an incremental separation. Network code and UI are not moved or changed in this pass.
+
+
+## Stability follow-up (Dec 2026)
+- Chat opens at the latest message; host view includes a bounded 300-line full log viewer.
+- Host lobby copies a room-code invite URL. Room-code normalization warns on I/O ambiguity.
+- Duplicate player names are rejected unless the connection presents the same stable client token.
+- Host start warns if human seats are disconnected; connected spectators are promoted into the next round's human roster.
+- UI helper tests cover timer takeover, spectator promotion, duplicate-name checks, chat scroll and room-code typo handling.

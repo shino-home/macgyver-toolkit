@@ -2718,7 +2718,7 @@ html.forced-landscape .room-code-big{font-size:40px}
 <button id="event-reopen" type="button" hidden>★ 선택해줘 보기</button>
 
 <section id="chat-panel" class="paper" aria-label="채팅" hidden>
-  <header><span>채팅</span><button id="chat-close" type="button" class="btn-ghost" aria-label="채팅 닫기">닫기</button></header>
+  <header><span>채팅</span><button id="chat-history" type="button" class="btn-ghost">게임 로그</button><button id="chat-close" type="button" class="btn-ghost" aria-label="채팅 닫기">닫기</button></header>
   <div id="chat-list"></div>
   <form id="chat-form">
     <input id="chat-input" class="input" maxlength="200" placeholder="메시지 입력" aria-label="채팅 메시지" autocomplete="off" />
@@ -4318,6 +4318,7 @@ function buildView(meSeat){
       responder:pendingSeat(pd)}:null,
     playable:meSeat>=0?playableOptions(state,meSeat):[],
     log:state.log.slice(-60),
+    fullLog:state.log.slice(-300),
     winner:state.winner,winnerSeats:state.winnerSeats,
     deckCount:state.deck.length,
     discardTop:state.discard.length?state.discard[state.discard.length-1]:null,
@@ -4583,7 +4584,9 @@ function genRoomCode(){
   return out;
 }
 function normalizeRoomCode(text){
-  return String(text||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
+  var raw=String(text||"").toUpperCase().trim();
+  if(/[IO]/.test(raw)) showNotice("방 코드에는 I와 O가 없어. 1 또는 0과 헷갈리지 않게 확인해줘.");
+  return raw.replace(/[^A-Z]/g,"").slice(0,4);
 }
 
 /* --- 중계 암호화: 방 코드에서 주제(topic)와 열쇠를 만든다 ---
@@ -5585,7 +5588,10 @@ function invitePanelHtml(){
     html+='<p class="invite-status">친구가 코드를 입력하면 바로 연결돼.<br>'+
       '같은 와이파이에서는 직접, 안 되면 중계로 이어져.</p>';
   }
-  html+='<div class="invite-actions">'+
+  var inviteUrl=location.origin+location.pathname+"?room="+encodeURIComponent(roomCode);
+  html+='<p class="invite-status">초대 링크: '+esc(inviteUrl)+'</p>'+
+    '<div class="invite-actions">'+
+    '<button type="button" class="btn-secondary" data-invite-action="copy-link">초대 링크 복사</button>'+
     '<button type="button" class="btn-secondary" data-invite-action="copy-code">방 코드 복사</button>';
   if(!broker||!broker.ready)
     html+='<button type="button" class="btn-ghost" data-invite-action="reconnect">연결 다시 하기</button>';
@@ -5917,6 +5923,8 @@ function onHostPeerMessage(peer,data){
 function guestHello(peer,data){
   var name=String(data.name||"손님").trim().slice(0,12)||"손님";
   var hash=hashToken(data.from);
+  var duplicateName=state.players.some(function(p){return p.kind==="human"&&p.name.toLowerCase()===name.toLowerCase()&&p.tokenHash!==hash;});
+  if(duplicateName){ sendPeerMessage(peer,{t:"reject",joinNonce:data.joinNonce||null,text:"이미 사용 중인 이름이야. 기존 플레이어는 재접속 토큰으로 복귀해줘."}); setTimeout(function(){disposePeer(peer);},600); return; }
   var seat=-1, i, p;
   for(i=0;i<state.players.length;i++){
     if(state.players[i].tokenHash===hash){ seat=i; break; }
@@ -6035,6 +6043,8 @@ document.addEventListener("click",function(e){
     var action=inviteBtn.getAttribute("data-invite-action");
     if(action==="copy-code"&&roomCode)
       copyText(roomCode,"방 코드를 복사했어. 친구한테 알려줘.");
+    else if(action==="copy-link"&&roomCode)
+      copyText(location.origin+location.pathname+"?room="+encodeURIComponent(roomCode),"초대 링크를 복사했어.");
     else if(action==="reconnect"&&mode==="host"){
       startBroker(roomCode,netGen);
       renderInvitePanels();
@@ -6070,7 +6080,11 @@ function soloGame(){
 }
 function hostStart(){
   if(mode!=="host"&&mode!=="solo") return;
-  /* 방 코드는 게임 중에도 열어둔다: 끊긴 친구가 코드로 돌아올 수 있게 */
+  if(mode==="host"){
+    var disconnected=state.players.filter(function(p){return p.kind==="human"&&!p.isHost&&!connectedSeats[p.seat];});
+    if(disconnected.length&&!window.confirm("연결이 끊긴 플레이어가 있어: "+disconnected.map(function(p){return p.name;}).join(", ")+"\\n이 상태로 시작할까?")) return;
+    Object.keys(guestConns).forEach(function(k){var peer=guestConns[k];if(peer.seat<0&&peer.guestName){var n=peer.guestName;if(!state.players.some(function(p){return p.kind==="human"&&p.name.toLowerCase()===n.toLowerCase();})&&state.players.filter(function(p){return p.kind==="human";}).length<7){var seat=state.players.length;state.players.push(newPlayer(seat,n,false,k));peer.seat=seat;connectedSeats[seat]=true;}}});
+  }
   finishedShown=false; prevLog=[]; prevLife={};
   startGame(state);
   broadcast();
@@ -7877,11 +7891,12 @@ function renderChat(){
 function toggleChat(open){
   chatOpen=open;
   $("chat-panel").hidden=!open;
-  if(open){ renderChat(); $("chat-input").focus(); }
+  if(open){ renderChat(); $("chat-list").scrollTop=$("chat-list").scrollHeight; $("chat-input").focus(); }
   else renderChat();
 }
 $("chat-fab").onclick=function(){ toggleChat(!chatOpen); };
 $("chat-close").onclick=function(){ toggleChat(false); };
+$("chat-history").onclick=function(){ if(!view)return; showModal("<h2>게임 로그</h2><div style=\\"max-height:60vh;overflow:auto;text-align:left\\">"+view.fullLog.map(function(line){return "<p>"+esc(line)+"</p>";}).join("")+"</div><button class=\\"btn-primary\\" data-close-modal>닫기</button>"); };
 $("chat-form").addEventListener("submit",function(e){
   e.preventDefault();
   var text=$("chat-input").value.trim().slice(0,200);
