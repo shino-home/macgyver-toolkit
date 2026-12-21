@@ -64,7 +64,7 @@ test("discardDown rejects duplicate card ids and does not duplicate a discard",(
   const p=player(0,"sheriff");p.hand=[{id:1,kind:"bang"},{id:2,kind:"beer"},{id:3,kind:"missed"}];
   const state={current:0,phase:"discard",players:[p],discard:[]};
   const fn=load("discardDown",{playerAt:(s,n)=>s.players[n],checkSuzy:()=>{},nextTurn:()=>{},log:()=>{}});
-  assert.ok(fn(state,0,[1,1]) ,"duplicate ids must be rejected");
+  assert.match(fn(state,0,[1,1]),/중복해서 버릴 수 없습니다/);
   assert.equal(p.hand.length,3);assert.equal(state.discard.length,0);
 });
 test("endTurn moves to discard phase if hand exceeds life",()=>{
