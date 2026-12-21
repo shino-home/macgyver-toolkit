@@ -1,0 +1,22 @@
+name: BANG tests
+
+on:
+  push:
+    branches:
+      - feature/bang-strategic-ai-rule-tests
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run BANG rule and AI tests
+        run: node --test tests/bang-rules.test.js tests/bang-ai.test.js
